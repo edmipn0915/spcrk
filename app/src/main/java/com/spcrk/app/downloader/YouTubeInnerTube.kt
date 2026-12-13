@@ -1,5 +1,6 @@
 package com.spcrk.app.downloader
 
+import com.spcrk.app.BuildConfig
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -42,9 +43,20 @@ data class YouTubePlayerResult(
 object YouTubeInnerTube {
     /** 現役 YouTube Android app 版本號（2026-08，APKMirror 查得 21.34.243）。 */
     const val CLIENT_VERSION = "21.34.243"
-    /** YouTube Android app 專用 API key。 */
-    const val ANDROID_API_KEY = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w"
-    const val PLAYER_URL = "https://www.youtube.com/youtubei/v1/player?key=$ANDROID_API_KEY"
+
+    /**
+     * YouTube Android app 專用 API key。
+     *
+     * **不寫死在原始碼**：由 `local.properties` 的 `youtube.api.key` 於建置時注入
+     * （見 `app/build.gradle` 的 `buildConfigField`），該檔已被 gitignore。
+     * 未設定時 [isConfigured] 為 false，解析器會回報明確錯誤而不是偷偷送空金鑰。
+     */
+    val ANDROID_API_KEY: String get() = BuildConfig.YOUTUBE_API_KEY
+
+    val PLAYER_URL: String
+        get() = "https://www.youtube.com/youtubei/v1/player?key=$ANDROID_API_KEY"
+
+    fun isConfigured(): Boolean = ANDROID_API_KEY.isNotBlank()
 
     /** 建構 ANDROID client 的 player 請求 body。 */
     fun buildRequestBody(videoId: String, clientVersion: String = CLIENT_VERSION): String {

@@ -209,6 +209,12 @@ class YouTubeParser : BaseVideoParser() {
         // 使用 InnerTube ANDROID client 解析（現役版本號，避免被 bot-check 攔截）
         return withContext(Dispatchers.IO) {
             try {
+                if (!YouTubeInnerTube.isConfigured()) {
+                    throw Exception(
+                        "未設定 YouTube API key：請在 local.properties 加入 youtube.api.key=你的金鑰 後重新建置" +
+                            "（此檔已被 gitignore，不會進版控）"
+                    )
+                }
                 val requestBody = YouTubeInnerTube.buildRequestBody(videoId)
                 val request = Request.Builder()
                     .url(YouTubeInnerTube.PLAYER_URL)

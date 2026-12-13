@@ -5,6 +5,17 @@ plugins {
     id 'com.chaquo.python'
 }
 
+// YouTube API key 從 local.properties（已 gitignore）讀取，**不寫進版控**。
+// 設定方式：在 local.properties 加入一行 `youtube.api.key=你的金鑰` 後重新建置。
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def youtubeApiKey = (localProps.getProperty('youtube.api.key') ?: '')
+        .replace('\\', '\\\\')
+        .replace('"', '\\"')
+
 android {
     namespace 'com.spcrk.app'
     compileSdk 36
@@ -16,6 +27,9 @@ android {
         targetSdk 36
         versionCode 1
         versionName "1.0 测试版"
+
+        // 由 local.properties 的 youtube.api.key 注入；留空時 YouTube 解析會回報「未設定」
+        buildConfigField "String", "YOUTUBE_API_KEY", "\"${youtubeApiKey}\""
 
         ndk {
             // 含 32 位(armeabi-v7a) + 64 位(arm64-v8a) 真机，以及模拟器用 x86_64
@@ -60,6 +74,7 @@ android {
 
     buildFeatures {
         compose true
+        buildConfig true
     }
 
     composeOptions {
