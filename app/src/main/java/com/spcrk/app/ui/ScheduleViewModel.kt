@@ -1,21 +1,18 @@
 package com.spcrk.app.ui
 
 import android.app.Application
-import android.app.NotificationManager
-import android.content.Context
-import androidx.core.app.NotificationCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.*
 import com.spcrk.app.AppContainer
-import com.spcrk.app.SCHEDULE_CHANNEL_ID
-import com.spcrk.app.getAppContainer
 import com.spcrk.app.data.ScheduledTask
+import com.spcrk.app.domain.schedule.CronSchedule
+import com.spcrk.app.getAppContainer
+import com.spcrk.app.worker.SchedulePlanner
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
 
 data class ScheduleUiState(
     val tasks: List<ScheduledTask> = emptyList(),
@@ -29,26 +26,12 @@ enum class SchedulePreset {
 }
 
 /**
- * cron 表達式 → WorkManager 週期間隔（分鐘）。
- * WorkManager 週期性工作最小間隔為 15 分鐘，低於此值會被夾緊，
- * 否則 enqueue 時拋 IllegalArgumentException 造成 App 崩潰。
+ * 排程任務：建立/編輯時用 [CronSchedule] 算出下一個執行時間，交給 [SchedulePlanner]
+ * 掛一次性 WorkManager 工作；執行細節在 `ScheduledTaskWorker`。
  */
-internal fun intervalMinutesForCron(cronExpression: String): Long {
-    val raw = when (cronExpression) {
-        "* * * * *" -> 1L
-        "*/5 * * * *" -> 5L
-        "*/15 * * * *" -> 15L
-        "0 * * * *" -> 60L
-        "0 9 * * *" -> 1440L
-        else -> 60L
-    }
-    return raw.coerceAtLeast(15L)
-}
-
 class ScheduleViewModel(application: Application) : AndroidViewModel(application) {
     private val container: AppContainer = getAppContainer(application)
     private val repository = container.repository
-    private val workManager = WorkManager.getInstance(application)
     private val _uiState = MutableStateFlow(ScheduleUiState())
     val uiState: StateFlow<ScheduleUiState> = _uiState.asStateFlow()
 
@@ -76,111 +59,59 @@ class ScheduleViewModel(application: Application) : AndroidViewModel(application
         _uiState.value = _uiState.value.copy(showDialog = false, editingTask = null)
     }
 
-    fun createTask(
-        name: String,
-        cronExpression: String,
-        action: String,
-        actionParams: String
-    ) {
+    fun createTask(name: String, cronExpression: String, action: String, actionParams: String) {
         viewModelScope.launch {
-            val intervalMinutes = intervalMinutesForCron(cronExpression)
-
-            val nextRun = calculateNextRun(intervalMinutes)
-
             val task = ScheduledTask(
                 name = name,
                 cronExpression = cronExpression,
                 action = action,
                 actionParams = actionParams,
                 isEnabled = true,
-                nextRun = nextRun
+                nextRun = nextRunFor(cronExpression)
             )
-
             val taskId = repository.addScheduledTask(task)
-            if (task.isEnabled) {
-                scheduleWorkManager(task.copy(id = taskId), intervalMinutes)
-            }
-
+            val saved = task.copy(id = taskId)
+            SchedulePlanner.schedule(getApplication(), saved)
             _uiState.value = _uiState.value.copy(showDialog = false, editingTask = null)
         }
     }
 
     fun updateTask(task: ScheduledTask) {
         viewModelScope.launch {
-            val intervalMinutes = intervalMinutesForCron(task.cronExpression)
-
-            val nextRun = if (task.isEnabled) {
-                calculateNextRun(intervalMinutes)
-            } else {
-                task.nextRun
-            }
-
-            val updatedTask = task.copy(nextRun = nextRun)
-            repository.updateScheduledTask(updatedTask)
-
-            cancelWorkManager(task.id.toString())
-            if (updatedTask.isEnabled) {
-                scheduleWorkManager(updatedTask, intervalMinutes)
-            }
+            val updated = task.copy(
+                nextRun = if (task.isEnabled) nextRunFor(task.cronExpression) else task.nextRun
+            )
+            repository.updateScheduledTask(updated)
+            SchedulePlanner.schedule(getApplication(), updated)
         }
     }
 
     fun toggleTaskEnabled(task: ScheduledTask) {
         viewModelScope.launch {
-            val intervalMinutes = intervalMinutesForCron(task.cronExpression)
-
-            val updatedTask = if (!task.isEnabled) {
-                val nextRun = calculateNextRun(intervalMinutes)
-                task.copy(isEnabled = true, nextRun = nextRun)
+            val updated = if (!task.isEnabled) {
+                task.copy(isEnabled = true, nextRun = nextRunFor(task.cronExpression))
             } else {
                 task.copy(isEnabled = false)
             }
-
-            repository.updateScheduledTask(updatedTask)
-
-            if (updatedTask.isEnabled) {
-                scheduleWorkManager(updatedTask, intervalMinutes)
+            repository.updateScheduledTask(updated)
+            if (updated.isEnabled) {
+                SchedulePlanner.schedule(getApplication(), updated)
             } else {
-                cancelWorkManager(task.id.toString())
+                SchedulePlanner.cancel(getApplication(), updated.id)
             }
         }
     }
 
     fun deleteTask(task: ScheduledTask) {
         viewModelScope.launch {
-            cancelWorkManager(task.id.toString())
+            SchedulePlanner.cancel(getApplication(), task.id)
             repository.deleteScheduledTask(task)
         }
     }
 
-    private fun scheduleWorkManager(task: ScheduledTask, intervalMinutes: Long) {
-        val workRequest = PeriodicWorkRequestBuilder<ScheduledTaskWorker>(
-            intervalMinutes, TimeUnit.MINUTES
-        )
-            .setInputData(
-                workDataOf(
-                    "task_id" to task.id,
-                    "task_name" to task.name,
-                    "action" to task.action,
-                    "action_params" to task.actionParams
-                )
-            )
-            .addTag("scheduled_task_${task.id}")
-            .build()
-
-        workManager.enqueueUniquePeriodicWork(
-            "task_${task.id}",
-            ExistingPeriodicWorkPolicy.UPDATE,
-            workRequest
-        )
-    }
-
-    private fun cancelWorkManager(taskId: String) {
-        workManager.cancelUniqueWork("task_$taskId")
-    }
-
-    private fun calculateNextRun(intervalMinutes: Long): Long {
-        return System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(intervalMinutes)
+    /** 立刻執行一次（不受 nextRun 限制），結果由 Worker 寫回 lastRun。 */
+    fun runNow(task: ScheduledTask) {
+        SchedulePlanner.runNow(getApplication(), task)
     }
 
     fun presetToCronExpression(preset: SchedulePreset): String {
@@ -196,53 +127,22 @@ class ScheduleViewModel(application: Application) : AndroidViewModel(application
 
     fun getNextRunTime(task: ScheduledTask): String {
         if (!task.isEnabled) return "已禁用"
-        if (task.nextRun <= 0) return "未设置"
+        if (task.nextRun <= 0) return "未設定"
 
         val diff = task.nextRun - System.currentTimeMillis()
-        if (diff <= 0) return "即将执行"
+        if (diff <= 0) return "即將執行"
 
         val hours = TimeUnit.MILLISECONDS.toHours(diff)
         val minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60
 
         return when {
-            hours > 24 -> "${hours / 24}天${hours % 24}小时后"
-            hours > 0 -> "${hours}小时${minutes}分钟后"
-            minutes > 0 -> "${minutes}分钟后"
-            else -> "即将执行"
+            hours > 24 -> "${hours / 24}天${hours % 24}小時後"
+            hours > 0 -> "${hours}小時${minutes}分鐘後"
+            minutes > 0 -> "${minutes}分鐘後"
+            else -> "即將執行"
         }
     }
-}
 
-class ScheduledTaskWorker(
-    context: Context,
-    params: WorkerParameters
-) : Worker(context, params) {
-
-    override fun doWork(): Result {
-        val taskName = inputData.getString("task_name") ?: return Result.failure()
-        val action = inputData.getString("action") ?: ""
-        val actionParams = inputData.getString("action_params") ?: ""
-        val taskId = inputData.getLong("task_id", 0)
-
-        sendNotification(taskId, taskName, action, actionParams)
-
-        return Result.success()
-    }
-
-    private fun sendNotification(taskId: Long, taskName: String, action: String, actionParams: String) {
-        val context = applicationContext
-        val notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        val notification = NotificationCompat.Builder(context, SCHEDULE_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("定时任务执行")
-            .setContentText("任务「$taskName」已执行：$action")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("任务「$taskName」已执行：$action\n参数：$actionParams"))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
-            .build()
-
-        notificationManager.notify(taskId.toInt(), notification)
-    }
+    private fun nextRunFor(cronExpression: String): Long =
+        CronSchedule.nextRunEpochMillis(cronExpression, System.currentTimeMillis()) ?: 0L
 }

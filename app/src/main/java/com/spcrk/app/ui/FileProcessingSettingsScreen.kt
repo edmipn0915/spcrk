@@ -28,6 +28,7 @@ fun FileProcessingSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.fileProcessingTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {

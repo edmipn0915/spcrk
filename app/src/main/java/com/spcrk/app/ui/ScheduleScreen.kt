@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.spcrk.app.data.ScheduledTask
+import com.spcrk.app.domain.schedule.TaskAction
 import com.spcrk.app.ui.l10n.appStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,6 +33,7 @@ fun ScheduleScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.schedulesTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -102,6 +104,7 @@ fun ScheduleScreen(
                         task = task,
                         nextRunTime = viewModel.getNextRunTime(task),
                         onToggle = { viewModel.toggleTaskEnabled(task) },
+                        onRunNow = { viewModel.runNow(task) },
                         onEdit = { viewModel.showEditDialog(task) },
                         onDelete = { viewModel.deleteTask(task) }
                     )
@@ -138,6 +141,7 @@ private fun TaskCard(
     task: ScheduledTask,
     nextRunTime: String,
     onToggle: () -> Unit,
+    onRunNow: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -169,7 +173,7 @@ private fun TaskCard(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = task.action,
+                        text = TaskAction.fromId(task.action).label,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -216,6 +220,21 @@ private fun TaskCard(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = if (task.lastRun > 0) "上次執行：${formatTimestamp(task.lastRun)}" else "尚未執行過",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedButton(onClick = onRunNow) { Text("立即執行") }
+            }
         }
     }
 
@@ -257,7 +276,7 @@ private fun TaskDialog(
         )
     }
     var customCron by remember { mutableStateOf(task?.cronExpression ?: "0 9 * * *") }
-    var action by remember { mutableStateOf(task?.action ?: "download") }
+    var action by remember { mutableStateOf(task?.action ?: TaskAction.NOTIFY.id) }
     var actionParams by remember { mutableStateOf(task?.actionParams ?: "") }
 
     val cronExpression = if (selectedPreset == SchedulePreset.CUSTOM) {
@@ -334,19 +353,27 @@ private fun TaskDialog(
                     color = MaterialTheme.colorScheme.outline
                 )
 
-                OutlinedTextField(
-                    value = action,
-                    onValueChange = { action = it },
-                    label = { Text(s.actionTypeLabel) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                Text(
+                    text = "執行內容",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TaskAction.values().forEach { option ->
+                        FilterChip(
+                            selected = TaskAction.fromId(action) == option,
+                            onClick = { action = option.id },
+                            label = { Text(option.label, style = MaterialTheme.typography.bodySmall) }
+                        )
+                    }
+                }
 
                 OutlinedTextField(
                     value = actionParams,
                     onValueChange = { actionParams = it },
-                    label = { Text(s.actionParamsLabel) },
+                    label = { Text(TaskAction.fromId(action).paramsHint) },
                     singleLine = true,
+                    enabled = TaskAction.fromId(action) == TaskAction.NOTIFY,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -401,3 +428,7 @@ private fun parsePresetFromCron(cronExpression: String): SchedulePreset {
         else -> SchedulePreset.CUSTOM
     }
 }
+
+private fun formatTimestamp(epochMillis: Long): String =
+    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault())
+        .format(java.util.Date(epochMillis))

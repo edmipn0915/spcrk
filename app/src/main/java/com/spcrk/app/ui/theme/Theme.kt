@@ -2,14 +2,11 @@ package com.spcrk.app.ui.theme
 
 import android.app.Activity
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -61,39 +58,14 @@ private val DarkColorScheme = darkColorScheme(
     scrim = Color.Black
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = LightOnPrimary,
-    primaryContainer = LightPrimaryContainer,
-    onPrimaryContainer = LightOnPrimaryContainer,
-    secondary = LightSecondary,
-    onSecondary = LightOnSecondary,
-    secondaryContainer = LightSecondaryContainer,
-    onSecondaryContainer = LightOnSecondaryContainer,
-    tertiary = LightTertiary,
-    onTertiary = LightOnTertiary,
-    background = Color.Transparent,
-    onBackground = LightOnBackground,
-    surface = LightSurface,
-    onSurface = LightOnSurface,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline,
-    outlineVariant = LightOutlineVariant,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer,
-    surfaceTint = LightPrimary,
-    inverseSurface = LightOnBackground,
-    inverseOnSurface = LightBackground,
-    inversePrimary = LightPrimary,
-    scrim = Color.Black
-)
-
+/**
+ * 全 App 主題：**固定深色**（白色/淺色主題已移除）。
+ *
+ * 保留 `selectedColor`（主色）與 `fontSize`（字體縮放）設定；不再有 light/dark 分支，
+ * 也不跟隨系統淺色，避免系統停在淺色模式時整個 App 被洗白。
+ */
 @Composable
 fun VideoDownloaderTheme(
-    darkTheme: Boolean = true,
     dynamicColor: Boolean = false,
     selectedColor: Color? = null,
     fontSize: Int = 14,
@@ -102,18 +74,17 @@ fun VideoDownloaderTheme(
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            dynamicDarkColorScheme(context)
         }
-        selectedColor != null -> applyAccentColor(if (darkTheme) DarkColorScheme else LightColorScheme, selectedColor, darkTheme)
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        selectedColor != null -> applyAccentColor(DarkColorScheme, selectedColor, darkTheme = true)
+        else -> DarkColorScheme
     }
 
-    val glassTint = if (darkTheme) DarkSurfaceGlass else LightSurfaceGlass
-    val borderColor = if (darkTheme) DarkBorder else LightBorder
-    val accent = selectedColor ?: if (darkTheme) DarkPrimary else LightPrimary
-    val glowColors = GlowColors(accent, if (darkTheme) DarkGlowEnd else LightGlowEnd)
-    val successColor = if (darkTheme) DarkSuccess else LightSuccess
+    val glassTint = DarkSurfaceGlass
+    val borderColor = DarkBorder
+    val accent = selectedColor ?: DarkPrimary
+    val glowColors = GlowColors(accent, DarkGlowEnd)
+    val successColor = DarkSuccess
 
     val typography = scaledTypography(Typography, fontSize / 14f)
 
@@ -126,9 +97,9 @@ fun VideoDownloaderTheme(
             window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
             val controller = WindowCompat.getInsetsController(window, view)
-            // 依主题决定状态栏图标颜色（暗色→浅色图标，亮色→深色图标）
-            controller.isAppearanceLightStatusBars = !darkTheme
-            controller.isAppearanceLightNavigationBars = !darkTheme
+            // 固定深色：狀態欄/導覽列圖示一律用淺色
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = false
         }
     }
 

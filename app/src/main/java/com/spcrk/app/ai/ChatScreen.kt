@@ -104,6 +104,7 @@ fun ChatScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
+                    windowInsets = WindowInsets(0, 0, 0, 0),
                     navigationIcon = {
                         IconButton(onClick = { showDrawer = true }) {
                             Icon(

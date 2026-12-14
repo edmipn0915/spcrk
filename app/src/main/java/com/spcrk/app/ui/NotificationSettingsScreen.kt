@@ -29,6 +29,7 @@ fun NotificationSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.notificationSettingsTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {

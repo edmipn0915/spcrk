@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -37,7 +36,6 @@ fun AppBackground(
     customUri: String,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
     Box(modifier = modifier.fillMaxSize()) {
         when (background) {
             "bg2" -> NebulaImageBackground(R.drawable.bg_nebula2)
@@ -50,16 +48,11 @@ fun AppBackground(
             else -> NebulaImageBackground(R.drawable.bg_nebula1) // 默認圖一
         }
 
-        // 可讀性遮罩：暗色加深、亮色洗白，讓文字/卡片在圖片上前景清晰
-        val scrim = if (isDark) {
-            Color.Black.copy(alpha = 0.45f)
-        } else {
-            Color.White.copy(alpha = 0.72f)
-        }
+        // 可讀性遮罩：固定深色（白色遮罩已移除，避免系統淺色時整片被洗白）
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(scrim)
+                .background(Color.Black.copy(alpha = 0.45f))
         )
     }
 }

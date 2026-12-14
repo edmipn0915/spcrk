@@ -1,0 +1,968 @@
+[
+  {
+    "original": "E:\\edwin0915\\AI小模型\\es_dllm_optimization.py",
+    "size": 12361,
+    "deleted": "2026-09-10T13:15:32.146000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R0NC7RR.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_quick_integration.py",
+    "size": 11464,
+    "deleted": "2026-09-10T13:15:34.001000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R0TNBQ5.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\diffusion_optimization_results.json",
+    "size": 672,
+    "deleted": "2026-09-10T13:15:32.103000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R0U5D66.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\context_analysis.py",
+    "size": 11303,
+    "deleted": "2026-09-10T13:15:32.055000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R1EIA61.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\context_and_loading_optimizations.py",
+    "size": 16873,
+    "deleted": "2026-09-10T13:15:32.062000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R1HG2HM.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_24frame_vram.py",
+    "size": 1411,
+    "deleted": "2026-09-10T13:15:33.579000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R1NTA4Y.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_advanced_optimizations.py",
+    "size": 8948,
+    "deleted": "2026-09-10T13:15:33.600000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R1RRIQQ.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\speed_benchmark.py",
+    "size": 19675,
+    "deleted": "2026-09-10T13:15:33.566000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R2878SI.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train_qwen_log.txt",
+    "size": 1317,
+    "deleted": "2026-07-16T06:49:20.486000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R2DNWN6.txt",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\spectra_clipping.py",
+    "size": 17248,
+    "deleted": "2026-09-10T13:15:33.559000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R2WRNCK.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\knowledge_base_builder.py",
+    "size": 21710,
+    "deleted": "2026-09-10T13:15:32.776000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R32QTL9.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\v4_trained",
+    "size": 1390965387,
+    "deleted": "2026-09-10T13:15:31.843000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R33V7H4",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\ltm_knowledge",
+    "size": 680100,
+    "deleted": "2026-09-10T13:15:31.795000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R3AVVWA",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\generate_vram_report.py",
+    "size": 5440,
+    "deleted": "2026-09-10T13:15:32.177000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R3BTFS3.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\DeepSeek_V4.pdf",
+    "size": 4480407,
+    "deleted": "2026-09-10T13:15:32.078000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R3NUUT0.pdf",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\async_interactive_cli.py",
+    "size": 29443,
+    "deleted": "2026-09-10T13:15:31.928000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R3UIF64.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\speed_benchmark_report.txt",
+    "size": 8525,
+    "deleted": "2026-09-10T13:15:33.572000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R4ER2EN.txt",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\kv_cache_optimization.py",
+    "size": 26831,
+    "deleted": "2026-09-10T13:15:33.196000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R4H1KLF.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_32k_context.py",
+    "size": 11817,
+    "deleted": "2026-09-10T13:15:33.585000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R5FMWBM.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\__pycache__",
+    "size": 646113,
+    "deleted": "2026-09-10T13:15:28.082000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R5JHSMI",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train.bat",
+    "size": 6052,
+    "deleted": "2026-09-10T13:15:34.030000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R5TOFB7.bat",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\v4_trained_qwen",
+    "size": 2137901815,
+    "deleted": "2026-09-10T13:15:31.860000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R5WU8L7",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\game_knowledge_base",
+    "size": 8450,
+    "deleted": "2026-09-10T13:15:31.786000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R6CA27Y",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\video_frame_generator.py",
+    "size": 2002,
+    "deleted": "2026-09-10T13:15:34.103000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R6D6G97.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\async_prefilling.py",
+    "size": 9864,
+    "deleted": "2026-06-28T04:46:00.780000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R6INXP7.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_long_context.py",
+    "size": 9187,
+    "deleted": "2026-09-10T13:15:33.967000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R6KE2LQ.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\backup_optimized_20260627_095036",
+    "size": 1419963313,
+    "deleted": "2026-09-10T13:15:28.094000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R74FIKX",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\vram_benchmark.py",
+    "size": 16853,
+    "deleted": "2026-09-10T13:15:34.117000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R7INJTC.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\diffusion_async_prefilling.py",
+    "size": 8408,
+    "deleted": "2026-09-10T13:15:32.091000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R7W221G.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_accelerate_generation.py",
+    "size": 10741,
+    "deleted": "2026-09-10T13:15:33.594000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R7XU1VS.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\infer_config.py",
+    "size": 1123,
+    "deleted": "2026-09-10T13:15:32.224000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R89MYP2.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train_qwen.py",
+    "size": 10290,
+    "deleted": "2026-09-10T13:15:34.053000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R8C88US.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\sp_moe_optimization.py",
+    "size": 7131,
+    "deleted": "2026-09-10T13:15:33.552000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R8G3BTV.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_long_context_simple.py",
+    "size": 4362,
+    "deleted": "2026-09-10T13:15:33.972000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R8ITMS9.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\lexi_dynamic_expert_allocation.py",
+    "size": 13495,
+    "deleted": "2026-09-10T13:15:33.201000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R8UP5TD.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\bigmac_pipeline.py",
+    "size": 11788,
+    "deleted": "2026-09-10T13:15:31.983000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R8UTV40.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_generate_10k.py",
+    "size": 12124,
+    "deleted": "2026-09-10T13:15:33.873000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R8Y3B46.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\run_task2_datasets.py",
+    "size": 1221,
+    "deleted": "2026-07-14T05:09:16.585000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R95LJGP.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_optimized_integration.py",
+    "size": 10336,
+    "deleted": "2026-09-10T13:15:33.992000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R98I996.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_integration_simple.py",
+    "size": 1794,
+    "deleted": "2026-09-10T13:15:33.954000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R9E7ZI2.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\KV_CACHE_GUIDE.md",
+    "size": 4752,
+    "deleted": "2026-09-10T13:15:33.190000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R9GS0M5.md",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\advanced_optimization_analysis.py",
+    "size": 10629,
+    "deleted": "2026-09-10T13:15:31.901000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R9LN4YM.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_qwen_inference.py",
+    "size": 5203,
+    "deleted": "2026-09-10T13:15:34.007000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R9TBDTH.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_dialogue.py",
+    "size": 2610,
+    "deleted": "2026-09-10T13:15:33.638000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$R9WI9U8.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\requirements.txt",
+    "size": 285,
+    "deleted": "2026-09-10T13:15:33.520000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RACDMXX.txt",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\comprehensive_benchmark_results.json",
+    "size": 6093,
+    "deleted": "2026-09-10T13:15:32.033000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RAN1HR0.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\benchmark_results.json",
+    "size": 1587,
+    "deleted": "2026-09-10T13:15:31.972000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RAV5VAB.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_hca_only.py",
+    "size": 6573,
+    "deleted": "2026-09-10T13:15:33.881000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RAVVAHE.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\benchmark_hca_only.json",
+    "size": 959,
+    "deleted": "2026-09-10T13:15:31.958000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RB4WGPF.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\dialogue_history.json",
+    "size": 645,
+    "deleted": "2026-09-10T13:15:32.085000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RB8646O.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\vram_monitor.py",
+    "size": 26069,
+    "deleted": "2026-09-10T13:15:34.132000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RB9VGHF.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train_rl_diffusion.py",
+    "size": 26936,
+    "deleted": "2026-09-10T13:15:34.071000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RBB2QMH.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\check_results.py",
+    "size": 631,
+    "deleted": "2026-09-10T13:15:32.005000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RBRDLND.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train.py",
+    "size": 48475,
+    "deleted": "2026-09-10T13:15:34.037000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RC5DNYJ.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_llava_mini_full.py",
+    "size": 9093,
+    "deleted": "2026-09-10T13:15:33.960000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RC6S6RM.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\run_training.py",
+    "size": 4866,
+    "deleted": "2026-09-10T13:15:33.546000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RCLZ6YR.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\windows_mcp.py",
+    "size": 8861,
+    "deleted": "2026-09-10T13:15:34.142000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RCSXG0T.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_diffusion_real_final.py",
+    "size": 20070,
+    "deleted": "2026-09-10T13:15:33.712000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RE64VUY.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\training_data",
+    "size": 95286585,
+    "deleted": "2026-09-10T13:15:31.830000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RECSW2J",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\tst_token_superposition.py",
+    "size": 15244,
+    "deleted": "2026-09-10T13:15:34.090000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$REVK9ZR.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\data_downloader.py",
+    "size": 11952,
+    "deleted": "2026-09-10T13:15:32.070000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RF359RK.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\flowtrain_decoupled_training.py",
+    "size": 17729,
+    "deleted": "2026-09-10T13:15:32.156000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RF8S98C.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\performance_benchmark.py",
+    "size": 21986,
+    "deleted": "2026-09-10T13:15:33.484000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RFF3MI7.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\bug.txt",
+    "size": 95003,
+    "deleted": "2026-09-10T13:15:31.994000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RFWQH9C.txt",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\optimize_vram_checklist.md",
+    "size": 265,
+    "deleted": "2026-09-10T13:15:33.401000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RG9WH6T.md",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\comprehensive_benchmark.py",
+    "size": 19707,
+    "deleted": "2026-09-10T13:15:32.026000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RGIEDB8.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\optimizer_8bit.py",
+    "size": 2124,
+    "deleted": "2026-09-10T13:15:33.472000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RGLNL3S.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\rag_system.py",
+    "size": 12104,
+    "deleted": "2026-09-10T13:15:33.514000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RGYOI5R.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_full_t_validation.py",
+    "size": 2113,
+    "deleted": "2026-09-10T13:15:33.867000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RH54HMU.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\dynamic_vocab.json",
+    "size": 131152,
+    "deleted": "2026-09-10T13:15:32.128000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RHQUMLR.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_optimizations_no_torch.py",
+    "size": 15975,
+    "deleted": "2026-09-10T13:15:33.983000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RHVY41B.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\vision_encoder_pixel_shuffle.py",
+    "size": 7281,
+    "deleted": "2026-09-10T13:15:34.111000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RI3X1A8.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\gradient_accumulation.py",
+    "size": 8484,
+    "deleted": "2026-09-10T13:15:32.181000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RIBKYD0.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\p2d_data_selector.py",
+    "size": 13451,
+    "deleted": "2026-09-10T13:15:33.479000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RIKZ86A.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_diffusion_real_speed.py",
+    "size": 15499,
+    "deleted": "2026-09-10T13:15:33.717000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RIRC4GI.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_all_2026_optimizations.py",
+    "size": 18537,
+    "deleted": "2026-09-10T13:15:33.610000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RITWQ61.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\maximum_throughput_test.py",
+    "size": 13972,
+    "deleted": "2026-09-10T13:15:33.317000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RIUOLOX.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\lora_adapter.py",
+    "size": 5072,
+    "deleted": "2026-09-10T13:15:33.307000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RIY2GZM.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\igds_data_selection.py",
+    "size": 17374,
+    "deleted": "2026-09-10T13:15:32.216000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RJ9T2YT.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\checkpoints",
+    "size": 394,
+    "deleted": "2026-09-10T13:15:31.778000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RJC9FYT",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train_qwen_log.txt",
+    "size": 2755,
+    "deleted": "2026-09-10T13:15:34.063000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RKEW2FG.txt",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\inference.py",
+    "size": 12669,
+    "deleted": "2026-09-10T13:15:32.231000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RKSOX0S.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\acceleration_results.json",
+    "size": 1417,
+    "deleted": "2026-09-10T13:15:31.891000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RLCZKTQ.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\QUICKSTART.py",
+    "size": 9184,
+    "deleted": "2026-09-10T13:15:33.504000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RLITUEI.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\hybrid_precision_training.py",
+    "size": 11463,
+    "deleted": "2026-09-10T13:15:32.207000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RLKKCJW.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\tokeniser_downloader.py",
+    "size": 5046,
+    "deleted": "2026-09-10T13:15:34.021000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RLR7HMQ.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\diffusion_real_speed_final.json",
+    "size": 2219,
+    "deleted": "2026-09-10T13:15:32.110000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RM2G95B.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_diffusion_callbacks.py",
+    "size": 8405,
+    "deleted": "2026-09-10T13:15:33.646000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RMJD9BX.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\quality_speed_benchmark.py",
+    "size": 14476,
+    "deleted": "2026-09-10T13:15:33.499000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RMLHANH.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\async_usage_example.py",
+    "size": 4201,
+    "deleted": "2026-09-10T13:15:31.943000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RMUTCL8.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\__pycache__\\model_architecture.cpython-312.pyc",
+    "size": 47438,
+    "deleted": "2026-07-15T17:26:57.396000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$ROASUBV.pyc",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\keyframe_extractor.py",
+    "size": 3240,
+    "deleted": "2026-09-10T13:15:32.767000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RP00C28.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\rigorous_benchmark_raw.json",
+    "size": 9006,
+    "deleted": "2026-09-10T13:15:33.530000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RP7VQ08.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\optimize_vram_tasks.md",
+    "size": 937,
+    "deleted": "2026-09-10T13:15:33.466000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RPCGF53.md",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\compatibility_matrix.py",
+    "size": 9905,
+    "deleted": "2026-09-10T13:15:32.016000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RPJY2XY.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_async_integration.py",
+    "size": 51072,
+    "deleted": "2026-09-10T13:15:33.618000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RPNQ7DI.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\run_diffusion.py",
+    "size": 33298,
+    "deleted": "2026-09-10T13:15:33.541000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RPO20OS.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\model_architecture.py",
+    "size": 32105,
+    "deleted": "2026-09-10T13:15:33.388000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RQ674HZ.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\dynamic_vocab.py",
+    "size": 6715,
+    "deleted": "2026-09-10T13:15:32.134000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RQACS1Y.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train_8h_game.py",
+    "size": 16979,
+    "deleted": "2026-09-10T13:15:34.047000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RQJRIMF.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\rl_dataset.py",
+    "size": 5286,
+    "deleted": "2026-09-10T13:15:33.535000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RQOCSRL.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\agent_tools.py",
+    "size": 8049,
+    "deleted": "2026-09-10T13:15:31.915000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RQQE7HW.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_integration.py",
+    "size": 2491,
+    "deleted": "2026-09-10T13:15:33.948000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RQSD21H.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\llava_mini_integration.py",
+    "size": 10945,
+    "deleted": "2026-09-10T13:15:33.297000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RR6RTLG.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_final_optimization.py",
+    "size": 10597,
+    "deleted": "2026-09-10T13:15:33.733000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RRES4VD.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\game_data_generator.py",
+    "size": 21771,
+    "deleted": "2026-09-10T13:15:32.169000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RRGJ8RF.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\memory_modules.py",
+    "size": 19304,
+    "deleted": "2026-09-10T13:15:33.327000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RSCQQUE.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\comprehensive_rigorous_benchmark.py",
+    "size": 26322,
+    "deleted": "2026-09-10T13:15:32.042000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RSOLU2I.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_csa_fix.py",
+    "size": 6404,
+    "deleted": "2026-09-10T13:15:33.633000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RT0TI6P.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_full_integration.py",
+    "size": 18601,
+    "deleted": "2026-09-10T13:15:33.860000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RT89WW5.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\run_task1_tokenizer.py",
+    "size": 1504,
+    "deleted": "2026-07-14T05:09:16.853000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RTHOYAP.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_lora_on_v4.py",
+    "size": 2870,
+    "deleted": "2026-09-10T13:15:33.978000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RTXNADJ.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_diffusion_full_optimization.py",
+    "size": 10779,
+    "deleted": "2026-09-10T13:15:33.651000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RUB0NTY.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\tokeniser",
+    "size": 19998381,
+    "deleted": "2026-09-10T13:15:31.818000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RUVC6VD",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\vram_benchmark_report.txt",
+    "size": 5251,
+    "deleted": "2026-09-10T13:15:34.127000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RUZI9T5.txt",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_async_thread.py",
+    "size": 7297,
+    "deleted": "2026-09-10T13:15:33.625000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RVO7ZYH.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\dlm_kv_optimizations.py",
+    "size": 31696,
+    "deleted": "2026-09-10T13:15:32.116000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RVWXPKP.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\.trae",
+    "size": 22302,
+    "deleted": "2026-09-10T13:15:19.893000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RVX6DSI.trae",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\qwen_tokenizer",
+    "size": 11425177,
+    "deleted": "2026-09-10T13:15:31.804000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RW2IILX",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\.venv",
+    "size": 448651801,
+    "deleted": "2026-09-10T13:15:19.908000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RW5OGGD.venv",
+    "payload_ok": false
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_real_model_speed.py",
+    "size": 9610,
+    "deleted": "2026-09-10T13:15:34.015000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RW6W7IE.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\64",
+    "size": 0,
+    "deleted": "2026-09-10T13:15:31.880000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RWMWKQS",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\optimization_integration_guide.py",
+    "size": 8408,
+    "deleted": "2026-09-10T13:15:33.396000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RWRUFD5.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\gradient_checkpointing.py",
+    "size": 9791,
+    "deleted": "2026-09-10T13:15:32.190000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RWVVO68.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\optimize_vram_spec.md",
+    "size": 790,
+    "deleted": "2026-09-10T13:15:33.409000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RX0AZJB.md",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\four_path_optimization.py",
+    "size": 27591,
+    "deleted": "2026-09-10T13:15:32.161000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RX68SCX.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\error_handler.py",
+    "size": 37584,
+    "deleted": "2026-09-10T13:15:32.137000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RXA3TZV.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\benchmark_10k_generation.json",
+    "size": 1248,
+    "deleted": "2026-09-10T13:15:31.949000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RXJVPRT.json",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\py",
+    "size": 0,
+    "deleted": "2026-09-10T13:15:33.494000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RXTJ7SQ",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_inference_fix.py",
+    "size": 2391,
+    "deleted": "2026-09-10T13:15:33.943000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RXTS9EA.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\llava_mini_compressor.py",
+    "size": 12190,
+    "deleted": "2026-09-10T13:15:33.215000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RXXFUEU.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\train_rl_simple.py",
+    "size": 3761,
+    "deleted": "2026-09-10T13:15:34.081000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RYZ94R7.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\async_thread_manager.py",
+    "size": 7052,
+    "deleted": "2026-09-10T13:15:31.934000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RYZTK05.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\final_comprehensive_test.py",
+    "size": 12203,
+    "deleted": "2026-09-10T13:15:32.150000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RZBUN4Y.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\prefilling_dllm.py",
+    "size": 12446,
+    "deleted": "2026-06-28T04:46:00.709000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RZE7C6J.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\test_dlm_performance.py",
+    "size": 10334,
+    "deleted": "2026-09-10T13:15:33.729000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RZFDGOW.py",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\0",
+    "size": 0,
+    "deleted": "2026-09-10T13:15:31.870000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RZVNID0",
+    "payload_ok": true
+  },
+  {
+    "original": "E:\\edwin0915\\AI小模型\\diffusion_flash_memory.py",
+    "size": 9211,
+    "deleted": "2026-09-10T13:15:32.098000",
+    "payload": "E:/$Recycle.Bin\\S-1-5-21-2849819925-3010437937-3854401251-1001\\$RZY62ST.py",
+    "payload_ok": true
+  }
+]

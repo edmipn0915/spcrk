@@ -1,0 +1,847 @@
+{
+  "build": {
+    "abi_filters": [
+      "arm64-v8a"
+    ],
+    "compile_sdk": "36",
+    "has_chaquopy": true,
+    "has_ndk_version_decl": false,
+    "lint_disables": [
+      "InvalidFragmentVersionForActivityResult"
+    ],
+    "min_sdk": "26",
+    "packaging_excludes": [
+      "'**/libllamajni.so'",
+      "\n                'META-INF/DEPENDENCIES',\n                'META-INF/LICENSE',\n                'META-INF/LICENSE.txt',\n                'META-INF/NOTICE',\n                'META-INF/NOTICE.txt',\n                'META-INF/INDEX.LIST'\n            "
+    ],
+    "release_debuggable": null,
+    "release_minify": "false",
+    "release_shrinkResources": null,
+    "release_signing": "debug",
+    "target_sdk": "36",
+    "version_name": "1.0"
+  },
+  "deps": {
+    "count": 36,
+    "declared": [
+      {
+        "coord": "androidx.core:core-ktx:1.12.0",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.lifecycle:lifecycle-runtime-ktx:2.6.2",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.activity:activity-compose:1.8.0",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.compose.ui:ui:$compose_version",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.compose.ui:ui-tooling-preview:$compose_version",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.compose.material:material-ripple:$compose_version",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.compose.material3:material3:1.1.2",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.compose.material:material-icons-extended:1.5.4",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.lifecycle:lifecycle-process:2.6.2",
+        "kind": "implementation"
+      },
+      {
+        "coord": "org.tukaani:xz:1.9",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.navigation:navigation-compose:2.7.5",
+        "kind": "implementation"
+      },
+      {
+        "coord": "com.squareup.okhttp3:okhttp:4.12.0",
+        "kind": "implementation"
+      },
+      {
+        "coord": "com.google.code.gson:gson:2.10.1",
+        "kind": "implementation"
+      },
+      {
+        "coord": "org.jsoup:jsoup:1.16.1",
+        "kind": "implementation"
+      },
+      {
+        "coord": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3",
+        "kind": "implementation"
+      },
+      {
+        "coord": "com.google.mlkit:text-recognition:16.0.0",
+        "kind": "implementation"
+      },
+      {
+        "coord": "com.google.mlkit:text-recognition-chinese:16.0.0",
+        "kind": "implementation"
+      },
+      {
+        "coord": "com.google.android.gms:play-services-tasks:18.1.0",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.room:room-runtime:2.6.1",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.room:room-ktx:2.6.1",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.room:room-compiler:2.6.1",
+        "kind": "kapt"
+      },
+      {
+        "coord": "androidx.work:work-runtime-ktx:2.9.0",
+        "kind": "implementation"
+      },
+      {
+        "coord": "org.apache.pdfbox:pdfbox:2.0.31",
+        "kind": "implementation"
+      },
+      {
+        "coord": "org.apache.poi:poi:5.2.5",
+        "kind": "implementation"
+      },
+      {
+        "coord": "org.apache.poi:poi-ooxml:5.2.5",
+        "kind": "implementation"
+      },
+      {
+        "coord": "org.apache.poi:poi-scratchpad:5.2.5",
+        "kind": "implementation"
+      },
+      {
+        "coord": "androidx.compose.ui:ui-tooling:$compose_version",
+        "kind": "debugImplementation"
+      },
+      {
+        "coord": "androidx.compose.ui:ui-test-manifest:$compose_version",
+        "kind": "debugImplementation"
+      },
+      {
+        "coord": "junit:junit:4.13.2",
+        "kind": "testImplementation"
+      },
+      {
+        "coord": "org.mockito:mockito-core:5.11.0",
+        "kind": "testImplementation"
+      },
+      {
+        "coord": "org.mockito.kotlin:mockito-kotlin:5.2.1",
+        "kind": "testImplementation"
+      },
+      {
+        "coord": "androidx.arch.core:core-testing:2.2.0",
+        "kind": "testImplementation"
+      },
+      {
+        "coord": "androidx.room:room-testing:2.6.1",
+        "kind": "testImplementation"
+      },
+      {
+        "coord": "org.json:json:20231013",
+        "kind": "testImplementation"
+      },
+      {
+        "coord": "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3",
+        "kind": "testImplementation"
+      }
+    ],
+    "uses_compose_bom": false
+  },
+  "hygiene": {
+    "catch_exception_count": 83,
+    "catch_files": [
+      "app/src/main/java/com/spcrk/app/ai/AIManager.kt",
+      "app/src/main/java/com/spcrk/app/ai/ChatViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ai/CodeAssistantViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ai/ConversationBuilder.kt",
+      "app/src/main/java/com/spcrk/app/ai/DocumentManager.kt",
+      "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+      "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+      "app/src/main/java/com/spcrk/app/ai/OcrManager.kt",
+      "app/src/main/java/com/spcrk/app/ai/SearchEngine.kt",
+      "app/src/main/java/com/spcrk/app/ai/SkillManager.kt",
+      "app/src/main/java/com/spcrk/app/ai/ToolCallHandler.kt",
+      "app/src/main/java/com/spcrk/app/ai/TranslateViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ai/download/ModelMeta.kt",
+      "app/src/main/java/com/spcrk/app/ai/download/PartialMeta.kt",
+      "app/src/main/java/com/spcrk/app/ai/gguf/GgufHeader.kt",
+      "app/src/main/java/com/spcrk/app/data/ModelConfigStore.kt",
+      "app/src/main/java/com/spcrk/app/downloader/VideoDownloader.kt",
+      "app/src/main/java/com/spcrk/app/downloader/VideoParser.kt",
+      "app/src/main/java/com/spcrk/app/ui/AboutSettingsScreen.kt",
+      "app/src/main/java/com/spcrk/app/ui/DataSettingsScreen.kt",
+      "app/src/main/java/com/spcrk/app/ui/DocumentViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ui/HistoryViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ui/KnowledgeViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ui/MainViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ui/McpManageScreen.kt",
+      "app/src/main/java/com/spcrk/app/ui/ModelManageViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ui/OcrViewModel.kt",
+      "app/src/main/java/com/spcrk/app/ui/ProviderSettingsScreen.kt",
+      "app/src/main/java/com/spcrk/app/ui/VideoDownloadScreen.kt"
+    ],
+    "empty_catch_count": 0,
+    "log_call_count": 19,
+    "println_count": 22,
+    "secret_in_log": []
+  },
+  "manifest": {
+    "allowBackup": "true",
+    "dataExtractionRules": null,
+    "debuggable": null,
+    "exported": {
+      "activities": [
+        [
+          "com.spcrk.app.MainActivity",
+          "true"
+        ]
+      ],
+      "providers": [
+        [
+          "androidx.core.content.FileProvider",
+          "false"
+        ]
+      ],
+      "receivers": [],
+      "services": [
+        [
+          "com.spcrk.app.service.DownloadService",
+          "false"
+        ],
+        [
+          "com.spcrk.app.service.ModelDownloadService",
+          "false"
+        ]
+      ]
+    },
+    "exported_true_total": 1,
+    "file_provider_paths_xml": "app/src/main/res/xml/provider_paths.xml",
+    "fullBackupContent": null,
+    "networkSecurityConfig": null,
+    "permissions": [
+      {
+        "maxSdk": null,
+        "name": "android.permission.INTERNET"
+      },
+      {
+        "maxSdk": null,
+        "name": "android.permission.ACCESS_NETWORK_STATE"
+      },
+      {
+        "maxSdk": null,
+        "name": "android.permission.WRITE_EXTERNAL_STORAGE"
+      },
+      {
+        "maxSdk": null,
+        "name": "android.permission.READ_EXTERNAL_STORAGE"
+      },
+      {
+        "maxSdk": null,
+        "name": "android.permission.FOREGROUND_SERVICE"
+      },
+      {
+        "maxSdk": null,
+        "name": "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+      },
+      {
+        "maxSdk": null,
+        "name": "android.permission.POST_NOTIFICATIONS"
+      },
+      {
+        "maxSdk": null,
+        "name": "android.permission.CAMERA"
+      }
+    ],
+    "requestLegacyExternalStorage": "true",
+    "res_xml_files": [
+      "provider_paths.xml"
+    ],
+    "usesCleartextTraffic": "true"
+  },
+  "repo": {
+    "branch": "main",
+    "dirty_by_kind": {
+      "??": 24,
+      "A": 2,
+      "D": 1,
+      "M": 50
+    },
+    "dirty_total": 77,
+    "has_ci": false,
+    "has_gradle_wrapper": true,
+    "head": "30aa8d8",
+    "head_date": "2026-09-09T23:53:30+08:00",
+    "tracked_files": 161
+  },
+  "sinks": {
+    "bytearray_from_parsed_int": [
+      {
+        "code": "val bytes = ByteArray(len.toInt())",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 172
+      },
+      {
+        "code": "val jsonBytes = ByteArray(jsonLen); raf.read(jsonBytes)",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 273
+      }
+    ],
+    "canonical_path_check": [
+      {
+        "code": "val base = runCatching { baseDir.canonicalFile }.getOrNull() ?: return null",
+        "file": "app/src/main/java/com/spcrk/app/security/FileNamePolicy.kt",
+        "line": 47
+      },
+      {
+        "code": "val target = runCatching { File(base, fileName).canonicalFile }.getOrNull() ?: return null",
+        "file": "app/src/main/java/com/spcrk/app/security/FileNamePolicy.kt",
+        "line": 48
+      },
+      {
+        "code": "// 符號連結一律拒絕：Windows 的 canonicalFile 不一定解析最終連結，Android 上則可直接跳脫",
+        "file": "app/src/main/java/com/spcrk/app/security/FileNamePolicy.kt",
+        "line": 49
+      }
+    ],
+    "cleartext_urls": [
+      {
+        "code": "ProviderInfo(\"ollama\", \"Ollama\", \"http://localhost:11434/v1\"),",
+        "file": "app/src/main/java/com/spcrk/app/ai/ProviderCatalog.kt",
+        "line": 46
+      },
+      {
+        "code": "ProviderInfo(\"lmstudio\", \"LM Studio\", \"http://localhost:1234/v1\"),",
+        "file": "app/src/main/java/com/spcrk/app/ai/ProviderCatalog.kt",
+        "line": 47
+      },
+      {
+        "code": "\"ollama\" to \"http://localhost:11434/v1\",",
+        "file": "app/src/main/java/com/spcrk/app/ai/SearchEngine.kt",
+        "line": 85
+      },
+      {
+        "code": "\"lmstudio\" to \"http://localhost:1234/v1\",",
+        "file": "app/src/main/java/com/spcrk/app/ai/SearchEngine.kt",
+        "line": 86
+      },
+      {
+        "code": "\"ollama\" to com.spcrk.app.data.model.ModelConfig(name = \"Ollama\", provider = \"ollama\", baseUrl = \"http://localhost:11434/v1\", modelName = \"llama3.2\", isEnabled = false),",
+        "file": "app/src/main/java/com/spcrk/app/ai/SearchEngine.kt",
+        "line": 158
+      },
+      {
+        "code": "\"lmstudio\" to com.spcrk.app.data.model.ModelConfig(name = \"LM Studio\", provider = \"lmstudio\", baseUrl = \"http://localhost:1234/v1\", modelName = \"auto\", isEnabled = false)",
+        "file": "app/src/main/java/com/spcrk/app/ai/SearchEngine.kt",
+        "line": 159
+      },
+      {
+        "code": "private val _ollamaUrlFlow = MutableStateFlow(\"http://localhost:11434\")",
+        "file": "app/src/main/java/com/spcrk/app/data/SettingsStore.kt",
+        "line": 78
+      },
+      {
+        "code": "_ollamaUrlFlow.value = p.getString(\"ollama_url\", \"http://localhost:11434\") ?: \"http://localhost:11434\"",
+        "file": "app/src/main/java/com/spcrk/app/data/SettingsStore.kt",
+        "line": 142
+      },
+      {
+        "code": "_ollamaUrlFlow.value = \"http://localhost:11434\"",
+        "file": "app/src/main/java/com/spcrk/app/data/SettingsStore.kt",
+        "line": 335
+      },
+      {
+        "code": "_ollamaUrlFlow.value = p.getString(\"ollama_url\", \"http://localhost:11434\") ?: \"http://localhost:11434\"",
+        "file": "app/src/main/java/com/spcrk/app/data/SettingsStore.kt",
+        "line": 371
+      },
+      {
+        "code": "val ollamaUrl by settingsStore.ollamaUrlFlow.collectAsState(initial = \"http://localhost:11434\")",
+        "file": "app/src/main/java/com/spcrk/app/ui/DependenciesSettingsScreen.kt",
+        "line": 28
+      },
+      {
+        "code": "placeholder = { Text(\"http://localhost:11434\") },",
+        "file": "app/src/main/java/com/spcrk/app/ui/DependenciesSettingsScreen.kt",
+        "line": 99
+      },
+      {
+        "code": "placeholder = { Text(\"http://localhost:1234\") },",
+        "file": "app/src/main/java/com/spcrk/app/ui/DependenciesSettingsScreen.kt",
+        "line": 131
+      },
+      {
+        "code": "onSelectModel = { modelName -> viewModel.addOllamaModel(modelName, \"http://localhost:11434/v1\") }",
+        "file": "app/src/main/java/com/spcrk/app/ui/ModelManageScreen.kt",
+        "line": 110
+      },
+      {
+        "code": "onClick = { onDiscoverOllama(\"http://localhost:11434\") },",
+        "file": "app/src/main/java/com/spcrk/app/ui/ModelManageScreen.kt",
+        "line": 166
+      }
+    ],
+    "file_from_string": [
+      {
+        "code": "fun metaFile(dir: File, fileName: String): File = File(dir, fileName + SUFFIX)",
+        "file": "app/src/main/java/com/spcrk/app/ai/download/ModelMeta.kt",
+        "line": 51
+      },
+      {
+        "code": "fun partFile(dir: File, fileName: String): File = File(dir, fileName + PART_SUFFIX)",
+        "file": "app/src/main/java/com/spcrk/app/ai/download/PartialMeta.kt",
+        "line": 65
+      },
+      {
+        "code": "fun metaFile(dir: File, fileName: String): File = File(dir, fileName + META_SUFFIX)",
+        "file": "app/src/main/java/com/spcrk/app/ai/download/PartialMeta.kt",
+        "line": 67
+      },
+      {
+        "code": "val file = File(path)",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/LlamaEngineImpl.kt",
+        "line": 53
+      },
+      {
+        "code": "if (!isGgufFile(path) || isShardedGgufFile(path)) continue",
+        "file": "app/src/main/java/com/spcrk/app/ai/hf/HfParsing.kt",
+        "line": 62
+      },
+      {
+        "code": "out += HfGgufFile(path = path, sizeBytes = obj.optLong(\"size\", 0L))",
+        "file": "app/src/main/java/com/spcrk/app/ai/hf/HfParsing.kt",
+        "line": 63
+      },
+      {
+        "code": "return HfGgufFile(path = path, sizeBytes = 0L, sourceRepoId = repo)",
+        "file": "app/src/main/java/com/spcrk/app/ai/hf/HfParsing.kt",
+        "line": 106
+      },
+      {
+        "code": "fun isShardedGgufFile(fileName: String): Boolean = SHARD_REGEX.matches(fileName)",
+        "file": "app/src/main/java/com/spcrk/app/ai/hf/HfParsing.kt",
+        "line": 109
+      },
+      {
+        "code": "fun isGgufFile(fileName: String): Boolean = fileName.endsWith(\".gguf\", ignoreCase = true)",
+        "file": "app/src/main/java/com/spcrk/app/ai/hf/HfParsing.kt",
+        "line": 111
+      },
+      {
+        "code": "* 下游一律用 File(path) 操作會讓 content:// URI 永遠「不存在」，此處集中判斷避免契約破壞。",
+        "file": "app/src/main/java/com/spcrk/app/downloader/PlaybackUri.kt",
+        "line": 5
+      },
+      {
+        "code": "val tempFile = File(tempDir, fileName)",
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoDownloader.kt",
+        "line": 98
+      },
+      {
+        "code": "val dest = File(dir, fileName)",
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoDownloader.kt",
+        "line": 153
+      },
+      {
+        "code": "* 當成檔名（`File(modelsDir, fileName)`），惡意 DocumentsProvider 可回報",
+        "file": "app/src/main/java/com/spcrk/app/security/FileNamePolicy.kt",
+        "line": 9
+      },
+      {
+        "code": "val target = runCatching { File(base, fileName).canonicalFile }.getOrNull() ?: return null",
+        "file": "app/src/main/java/com/spcrk/app/security/FileNamePolicy.kt",
+        "line": 48
+      },
+      {
+        "code": "if (runCatching { java.nio.file.Files.isSymbolicLink(File(base, fileName).toPath()) }.getOrDefault(false)) {",
+        "file": "app/src/main/java/com/spcrk/app/security/FileNamePolicy.kt",
+        "line": 50
+      },
+      {
+        "code": "BitmapFactory.decodeFile(path, bounds)",
+        "file": "app/src/main/java/com/spcrk/app/ui/AppBackground.kt",
+        "line": 113
+      },
+      {
+        "code": "BitmapFactory.decodeFile(path, decodeOpts)",
+        "file": "app/src/main/java/com/spcrk/app/ui/AppBackground.kt",
+        "line": 126
+      },
+      {
+        "code": "openVideoFile(context, path, s.fileNotFound, s.noVideoPlayer)",
+        "file": "app/src/main/java/com/spcrk/app/ui/VideoDownloadScreen.kt",
+        "line": 365
+      },
+      {
+        "code": "shareVideoFile(context, path, info.title, s.fileNotFound, s.shareVideo, s.shareFailedFormat)",
+        "file": "app/src/main/java/com/spcrk/app/ui/VideoDownloadScreen.kt",
+        "line": 373
+      }
+    ],
+    "file_import_filename": [
+      {
+        "code": "val rawName = getFileNameFromUri(uri) ?: \"imported_model.gguf\"",
+        "file": "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+        "line": 306
+      },
+      {
+        "code": "private fun getFileNameFromUri(uri: Uri): String? {",
+        "file": "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+        "line": 344
+      },
+      {
+        "code": "fileName = cursor.getString(nameIndex)",
+        "file": "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+        "line": 349
+      },
+      {
+        "code": "fileName = uri.lastPathSegment",
+        "file": "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+        "line": 353
+      }
+    ],
+    "mcp_headers_from_config": [
+      {
+        "code": "headersFromJson(server.headers).forEach { (k, v) -> httpBuilder.addHeader(k, v) }",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 164
+      },
+      {
+        "code": "headersFromJson(server.headers).forEach { (k, v) -> builder.addHeader(k, v) }",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 240
+      }
+    ],
+    "mcp_url_from_config": [
+      {
+        "code": ".url(server.url)",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 159
+      },
+      {
+        "code": ".url(server.url)",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 236
+      }
+    ],
+    "okhttp_clients": [
+      {
+        "code": "private val client = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/ai/AIManager.kt",
+        "line": 33
+      },
+      {
+        "code": "private val client = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+        "line": 54
+      },
+      {
+        "code": "private val client = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 52
+      },
+      {
+        "code": "private val client = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/ai/SearchEngine.kt",
+        "line": 172
+      },
+      {
+        "code": "private val client = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/ai/SkillManager.kt",
+        "line": 24
+      },
+      {
+        "code": "OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/AppContainerImpl.kt",
+        "line": 38
+      },
+      {
+        "code": "val client = okhttp3.OkHttpClient.Builder().connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS).readTimeout(10, java.util.concurrent.TimeUnit.SECONDS).build()",
+        "file": "app/src/main/java/com/spcrk/app/data/ModelConfigStore.kt",
+        "line": 121
+      },
+      {
+        "code": "private val client = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoDownloader.kt",
+        "line": 26
+      },
+      {
+        "code": "protected val client = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoParser.kt",
+        "line": 21
+      },
+      {
+        "code": "private val httpClient = OkHttpClient.Builder()",
+        "file": "app/src/main/java/com/spcrk/app/ui/ModelManageViewModel.kt",
+        "line": 45
+      }
+    ],
+    "process_builder": [
+      {
+        "code": "* 舊版直接 `ProcessBuilder(command, *args.split(\" \"))` 執行 → 任意指令執行（CWE-78）。",
+        "file": "app/src/main/java/com/spcrk/app/security/McpCommandPolicy.kt",
+        "line": 7
+      },
+      {
+        "code": "return ProcessBuilder(cmd, *tokenizeArgs(args).toTypedArray()).start()",
+        "file": "app/src/main/java/com/spcrk/app/security/McpCommandPolicy.kt",
+        "line": 143
+      }
+    ],
+    "random_access_file": [
+      {
+        "code": "import java.io.RandomAccessFile",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 6
+      },
+      {
+        "code": "RandomAccessFile(file, \"r\").use { raf ->",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 76
+      },
+      {
+        "code": "private fun readIntValue(raf: RandomAccessFile, type: Int): Int? = when (type) {",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 113
+      },
+      {
+        "code": "private fun skipValue(raf: RandomAccessFile, type: Int) {",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 126
+      },
+      {
+        "code": "private fun skipFully(raf: RandomAccessFile, count: Long) {",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 160
+      },
+      {
+        "code": "private fun readString(raf: RandomAccessFile): String {",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 165
+      },
+      {
+        "code": "private fun readU16(raf: RandomAccessFile): Int {",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 177
+      },
+      {
+        "code": "private fun readU32(raf: RandomAccessFile): Long {",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 183
+      },
+      {
+        "code": "private fun readU64(raf: RandomAccessFile): Long {",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/MemoryEstimator.kt",
+        "line": 191
+      },
+      {
+        "code": "import java.io.RandomAccessFile",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 18
+      },
+      {
+        "code": "RandomAccessFile(file, \"r\").use { raf ->",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 265
+      },
+      {
+        "code": "import java.io.RandomAccessFile",
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoDownloader.kt",
+        "line": 19
+      },
+      {
+        "code": "RandomAccessFile(outputFile, \"rw\").use { raf ->",
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoDownloader.kt",
+        "line": 361
+      }
+    ],
+    "runtime_exec": [],
+    "tls_overrides": [],
+    "unbounded_read": [
+      {
+        "code": "try { context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() } ?: \"\" }",
+        "file": "app/src/main/java/com/spcrk/app/ai/DocumentManager.kt",
+        "line": 86
+      },
+      {
+        "code": "val parts = marker.readText().trim().split(\":\")",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/EngineInstaller.kt",
+        "line": 41
+      },
+      {
+        "code": "val expected = runCatching { sidecar.readText().trim() }.getOrNull() ?: return false",
+        "file": "app/src/main/java/com/spcrk/app/ai/engine/EngineIntegrity.kt",
+        "line": 52
+      },
+      {
+        "code": "return runCatching { ModelMeta.fromJson(sidecar.readText()) }.getOrNull()",
+        "file": "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+        "line": 88
+      },
+      {
+        "code": "val meta = runCatching { PartialMeta.fromJson(metaFile.readText()) }.getOrNull()",
+        "file": "app/src/main/java/com/spcrk/app/ai/LocalModelManager.kt",
+        "line": 241
+      },
+      {
+        "code": "val result = process.inputStream.bufferedReader().readText()",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 123
+      },
+      {
+        "code": "val result = process.inputStream.bufferedReader().readText()",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 179
+      },
+      {
+        "code": "val content = zis.bufferedReader().readText()",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 252
+      },
+      {
+        "code": "return input.bufferedReader(Charsets.UTF_8).use { it.readText() }",
+        "file": "app/src/main/java/com/spcrk/app/data/BackupManager.kt",
+        "line": 136
+      }
+    ],
+    "webview": [],
+    "zip_input": [
+      {
+        "code": "import java.util.zip.ZipInputStream",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 21
+      },
+      {
+        "code": "ZipInputStream(file.inputStream()).use { zis ->",
+        "file": "app/src/main/java/com/spcrk/app/ai/McpManager.kt",
+        "line": 248
+      }
+    ]
+  },
+  "storage": {
+    "backup_includes_mcp_servers": true,
+    "backup_includes_settings": true,
+    "backup_wipes_before_parse": true,
+    "encrypted_prefs_or_masterkey": [],
+    "keystore_or_biometric": [],
+    "shared_prefs_names": [
+      "app_settings",
+      "model_config_prefs"
+    ],
+    "shared_prefs_read_sites": [
+      {
+        "file": "app/src/main/java/com/spcrk/app/data/BackupManager.kt",
+        "line": 28
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/data/BackupManager.kt",
+        "line": 29
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/data/ModelConfigStore.kt",
+        "line": 11
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/data/SettingsStore.kt",
+        "line": 117
+      }
+    ]
+  },
+  "structure": {
+    "app_container_queries": 32,
+    "global_scope": 0,
+    "kt_files": 147,
+    "kt_lines_total": 28246,
+    "not_null_assert": 5,
+    "run_blocking": 0,
+    "screens": 32,
+    "test_files": 27,
+    "test_methods": 193,
+    "top_15_by_lines": [
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/l10n/AppStrings.kt",
+        "lines": 2572
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ai/ChatScreen.kt",
+        "lines": 1297
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/ProviderSettingsScreen.kt",
+        "lines": 970
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/LocalModelScreen.kt",
+        "lines": 855
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/McpManageScreen.kt",
+        "lines": 849
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ai/SearchEngine.kt",
+        "lines": 747
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ai/ChatViewModel.kt",
+        "lines": 728
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/SearchSettingsScreen.kt",
+        "lines": 489
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/VideoDownloadScreen.kt",
+        "lines": 489
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoDownloader.kt",
+        "lines": 486
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/StatsScreen.kt",
+        "lines": 480
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/theme/Animations.kt",
+        "lines": 470
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/downloader/VideoParser.kt",
+        "lines": 457
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/ModelManageScreen.kt",
+        "lines": 454
+      },
+      {
+        "file": "app/src/main/java/com/spcrk/app/ui/HfSearchTab.kt",
+        "lines": 452
+      }
+    ],
+    "viewmodels": 17
+  }
+}

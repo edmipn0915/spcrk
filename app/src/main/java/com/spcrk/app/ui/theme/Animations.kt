@@ -24,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -273,8 +272,7 @@ fun Modifier.techRipple(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null
 ): Modifier = composed {
-    val isDark = isSystemInDarkTheme()
-    val rippleColor = if (isDark) TechRippleDark else TechRippleLight
+    val rippleColor = TechRippleDark
     val source = interactionSource ?: remember { MutableInteractionSource() }
 
     var measuredSize by remember { mutableStateOf(IntSize.Zero) }

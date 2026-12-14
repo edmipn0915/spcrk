@@ -46,12 +46,14 @@ fun SettingsScreen(
         SettingsCategory(s.statsTitle, s.statsSubtitle, Icons.Outlined.BarChart, "settings/stats"),
         SettingsCategory(s.schedulesTitle, s.schedulesSubtitle, Icons.Outlined.Schedule, "settings/schedules"),
         SettingsCategory(s.notificationsTitle, s.notificationsSubtitle, Icons.Outlined.Notifications, "settings/notifications"),
+        SettingsCategory(s.expiryTitle, s.expirySubtitle, Icons.Outlined.DateRange, "expiry"),
         SettingsCategory(s.aboutTitle, s.aboutSubtitle, Icons.Outlined.Info, "settings/about")
     )
 
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
                     Text(
                         text = s.settings,

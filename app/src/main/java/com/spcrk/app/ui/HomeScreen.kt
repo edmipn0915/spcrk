@@ -57,7 +57,15 @@ import kotlin.random.Random
 @Composable
 fun HomeScreen(
     onNavigateToVideoDownload: (Offset) -> Unit,
-    onNavigateToHistory: (Offset) -> Unit
+    onNavigateToHistory: (Offset) -> Unit,
+    onNavigateToExpiry: (Offset) -> Unit,
+    onNavigateToNovel: (Offset) -> Unit,
+    onNavigateToNotebook: (Offset) -> Unit,
+    onNavigateToMediaTools: (Offset) -> Unit,
+    onNavigateToTextConvert: (Offset) -> Unit,
+    onNavigateToLanTransfer: (Offset) -> Unit,
+    onNavigateToSecurity: (Offset) -> Unit,
+    onNavigateToEncryptionBackup: (Offset) -> Unit
 ) {
     val s = appStrings()
 
@@ -87,6 +95,54 @@ fun HomeScreen(
                     description = s.homeFeatureHistoryDesc,
                     iconEmoji = "🕒",
                     onClick = onNavigateToHistory
+                ),
+                FeatureItem(
+                    title = "保質期",
+                    description = "掃描包裝日期，追蹤到期並通知提醒",
+                    iconEmoji = "⏳",
+                    onClick = onNavigateToExpiry
+                ),
+                FeatureItem(
+                    title = "小說",
+                    description = "建立書籍與章節：字體、插圖、字數統計",
+                    iconEmoji = "📚",
+                    onClick = onNavigateToNovel
+                ),
+                FeatureItem(
+                    title = "筆記",
+                    description = "只能一直加一頁的連續筆記本",
+                    iconEmoji = "📝",
+                    onClick = onNavigateToNotebook
+                ),
+                FeatureItem(
+                    title = "媒體工具",
+                    description = "影片轉音訊／GIF、圖片壓縮",
+                    iconEmoji = "🎬",
+                    onClick = onNavigateToMediaTools
+                ),
+                FeatureItem(
+                    title = "文本轉換",
+                    description = "OCR、PDF、DOCX → Markdown",
+                    iconEmoji = "🔄",
+                    onClick = onNavigateToTextConvert
+                ),
+                FeatureItem(
+                    title = "局域網傳輸",
+                    description = "同 Wi-Fi 下用配對碼加密互傳檔案",
+                    iconEmoji = "📡",
+                    onClick = onNavigateToLanTransfer
+                ),
+                FeatureItem(
+                    title = "安全監控",
+                    description = "使用時間、自啟動、權限統計與裝置管理員",
+                    iconEmoji = "🛡",
+                    onClick = onNavigateToSecurity
+                ),
+                FeatureItem(
+                    title = "加密備份",
+                    description = "AES-256 加密備份與 Keystore 保護的秘密",
+                    iconEmoji = "🔐",
+                    onClick = onNavigateToEncryptionBackup
                 )
             )
 
@@ -127,8 +183,8 @@ private fun AppBrandHeader() {
     ) {
         Text(
             text = appName,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.padding(horizontal = 32.dp)
         )

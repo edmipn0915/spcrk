@@ -2,7 +2,6 @@ package com.spcrk.app.ui.theme
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
@@ -39,13 +38,8 @@ fun Modifier.glass(
     tint: Color? = null,
     shape: Shape = RoundedCornerShape(CornerRadiusTokens.m)
 ): Modifier = composed {
-    val isDark = isSystemInDarkTheme()
     val resolvedTint = tint ?: LocalGlassTint.current ?: MaterialTheme.colorScheme.surfaceGlass
-    val borderColor = if (isDark) {
-        Color.White.copy(alpha = 0.08f)
-    } else {
-        Color.White.copy(alpha = 0.6f)
-    }
+    val borderColor = Color.White.copy(alpha = 0.08f)
 
     this
         .clip(shape)

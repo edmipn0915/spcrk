@@ -1,11 +1,31 @@
 package com.spcrk.app.ai
 
+import com.spcrk.app.ai.engine.LlamaEngine
+import com.spcrk.app.ai.engine.LlamaContextParams
+import com.spcrk.app.ai.engine.LoadFailure
+import com.spcrk.app.data.model.ModelConfig
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/** AIManager 需要一個 LlamaEngine；這些測試只驗證純解析邏輯，完全不碰引擎。 */
+private class NoopLlamaEngine : LlamaEngine {
+    override fun isEngineAvailable(): Boolean = false
+    override val loadedPath: StateFlow<String?> = MutableStateFlow(null)
+    override val lastFailure: StateFlow<LoadFailure> = MutableStateFlow(LoadFailure.NONE)
+    override fun loadModel(path: String, params: LlamaContextParams): Boolean = false
+    override fun release() = Unit
+    override fun stop() = Unit
+    override fun chatStream(config: ModelConfig, messages: List<Map<String, Any>>): Flow<StreamEvent> =
+        emptyFlow()
+}
+
 class ChatStreamProcessorTest {
 
-    private val processor = ChatStreamProcessor(AIManager())
+    private val processor = ChatStreamProcessor(AIManager(NoopLlamaEngine()))
 
     @Test
     fun `parseAgentResponse extracts normal content from plain text`() {

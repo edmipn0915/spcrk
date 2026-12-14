@@ -44,6 +44,8 @@ interface AppStrings {
     val schedulesSubtitle: String
     val notificationsTitle: String
     val notificationsSubtitle: String
+    val expiryTitle: String
+    val expirySubtitle: String
     val aboutTitle: String
     val aboutSubtitle: String
     // 外觀設置頁
@@ -166,6 +168,7 @@ interface AppStrings {
     val autoBackup: String
     val autoBackupDesc: String
     val backupPath: String
+    val backupPathSet: String
     val backupComingSoon: String
     val backupNow: String
     val webDavStorage: String
@@ -184,6 +187,34 @@ interface AppStrings {
     val resetDataWarning: String
     val dataResetComingSoon: String
     val resetAllData: String
+    val selectBackupFolder: String
+    val restoreData: String
+    val backupDone: String
+    val restoreDone: String
+    val backupFail: String
+    val restoreFail: String
+    val restoreWarningTitle: String
+    val restoreWarningBody: String
+    val confirmRestore: String
+    val resetWarningTitle: String
+    val resetDone: String
+    val loadAndUse: String
+    val localModelLoaded: String
+    val arm32Unsupported: String
+    val insufficientMemory: String
+    val errorInsufficientStorage: String
+    val etaLabel: String
+    val engineInstallTitle: String
+    val engineInstallBody: String
+    val engineInstalling: String
+    val engineInstallDone: String
+    val engineInstallFailed: String
+    val customSlotReserved: String
+    val customSlotHint: String
+    val customSlotImport: String
+    val activeDownloadsFormat: String
+    val resumeDownload: String
+    val downloadInterrupted: String
     // ---- 依賴設定（DependenciesSettingsScreen）----
     val pythonEnvironment: String
     val pythonEnvironmentDesc: String
@@ -225,6 +256,28 @@ interface AppStrings {
     val downloadUrlLabel: String
     val fileNameOptional: String
     val ggufDownloadHint: String
+    // ---- HuggingFace 搜尋（HfSearchTab）----
+    val hfSearchTab: String
+    val hfSearchHint: String
+    val hfSearchAction: String
+    val hfSortDownloads: String
+    val hfSortLikes: String
+    val hfSortRecent: String
+    val hfSortRelevance: String
+    val hfLoadMore: String
+    val hfNoResults: String
+    val hfNoGgufFiles: String
+    val hfGatedBadge: String
+    val hfFilesLoading: String
+    val hfErrorNetwork: String
+    val hfErrorHttp: String
+    val hfErrorAuth: String
+    val hfLayerPackageHint: String
+    val pasteUrlDownload: String
+    val hfSettingsTitle: String
+    val hfEndpointLabel: String
+    val hfTokenLabel: String
+    val hfSettingsHint: String
     // ---- 文件處理（FileProcessingSettingsScreen）----
     val pdfProcessing: String
     val selectPdfEngine: String
@@ -537,6 +590,8 @@ object AppStringsCatalog {
         override val schedulesSubtitle = "管理定时执行的任务"
         override val notificationsTitle = "通知"
         override val notificationsSubtitle = "通知开关和类型配置"
+        override val expiryTitle = "保质期管理"
+        override val expirySubtitle = "扫描包装日期，追踪到期与提醒"
         override val aboutTitle = "关于"
         override val aboutSubtitle = "版本信息和开源许可"
         override val themeMode = "主题模式"
@@ -627,7 +682,7 @@ object AppStringsCatalog {
         override val openFile = "打开"
         override val share = "分享"
         override val supportedPlatforms = "支持平台"
-        override val supportedPlatformsList = "• B站 (bilibili.com)\n• YouTube\n• 抖音\n• 快手\n• 优酷\n• 更多平台持续添加..."
+        override val supportedPlatformsList = "• B站 (bilibili.com)\n• YouTube\n• 抖音\n• 快手\n• 优酷\n• 微博"
         override val fileNotFound = "文件不存在"
         override val noVideoPlayer = "未找到可用的视频播放器"
         override val shareVideo = "分享视频"
@@ -649,6 +704,7 @@ object AppStringsCatalog {
         override val autoBackup = "自动备份"
         override val autoBackupDesc = "定期自动备份应用数据"
         override val backupPath = "备份路径"
+        override val backupPathSet = "已选择备份文件夹"
         override val backupComingSoon = "备份功能即将推出"
         override val backupNow = "立即备份"
         override val webDavStorage = "云存储 (WebDAV)"
@@ -667,6 +723,34 @@ object AppStringsCatalog {
         override val resetDataWarning = "清除所有应用数据，操作不可恢复"
         override val dataResetComingSoon = "数据重置功能即将推出"
         override val resetAllData = "重置所有数据"
+        override val selectBackupFolder = "选择备份文件夹"
+        override val restoreData = "还原"
+        override val backupDone = "备份成功"
+        override val restoreDone = "还原成功，应用将重启生效"
+        override val backupFail = "备份失败"
+        override val restoreFail = "还原失败"
+        override val restoreWarningTitle = "确认还原"
+        override val restoreWarningBody = "还原将清空当前所有数据并覆盖为备份内容，此操作不可撤销。10 秒后确认按钮才会启用。"
+        override val resetWarningTitle = "确认重置"
+        override val confirmRestore = "确认还原（10秒）"
+        override val resetDone = "已重置所有数据"
+        override val loadAndUse = "加载使用"
+        override val localModelLoaded = "本地模型已加载"
+        override val arm32Unsupported = "当前设备为 32 位 ARM，暂不支持本地模型推理（需要 64 位 arm64-v8a）。"
+        override val insufficientMemory = "内存不足，无法加载此模型"
+        override val errorInsufficientStorage = "存储空间不足，无法下载"
+        override val etaLabel = "剩余"
+        override val engineInstallTitle = "安装本地推理引擎"
+        override val engineInstallBody = "本地推理引擎以最高压缩存放在安装包内，首次使用需解压到本机（约需数十 MB 空间与数秒时间）。是否现在解压？"
+        override val engineInstalling = "正在解压引擎"
+        override val engineInstallDone = "引擎已就绪"
+        override val engineInstallFailed = "引擎解压失败，请重试"
+        override val customSlotReserved = "尚未放入"
+        override val customSlotHint = "为专属模型预留的位置。将 GGUF 放入即可直接加载使用，无需改动其他设置。"
+        override val customSlotImport = "导入模型"
+        override val activeDownloadsFormat = "%d 个模型下载中"
+        override val resumeDownload = "继续下载"
+        override val downloadInterrupted = "下载中断，已保留进度，可在「已下载」中继续"
         override val pythonEnvironment = "Python 环境"
         override val pythonEnvironmentDesc = "配置 Python 解释器路径，用于运行 MCP 服务器"
         override val pythonPath = "Python 路径"
@@ -706,6 +790,27 @@ object AppStringsCatalog {
         override val downloadUrlLabel = "下载链接"
         override val fileNameOptional = "文件名 (可选)"
         override val ggufDownloadHint = "支持从 Hugging Face 或 ModelScope 下载 GGUF 格式模型"
+        override val hfSearchTab = "搜索"
+        override val hfSearchHint = "搜索 Hugging Face 上的 GGUF 模型"
+        override val hfSearchAction = "搜索"
+        override val hfSortDownloads = "下载数"
+        override val hfSortLikes = "点赞数"
+        override val hfSortRecent = "最近更新"
+        override val hfSortRelevance = "相关度"
+        override val hfLoadMore = "加载更多"
+        override val hfNoResults = "没有找到匹配的模型"
+        override val hfNoGgufFiles = "该仓库没有可直接下载的 GGUF 文件"
+        override val hfGatedBadge = "需授权"
+        override val hfFilesLoading = "正在读取文件…"
+        override val hfErrorNetwork = "无法连接 Hugging Face，请检查网络"
+        override val hfErrorHttp = "Hugging Face 返回错误（%d）"
+        override val hfErrorAuth = "该模型需要 Hugging Face Token，请先在设置中填入"
+        override val hfLayerPackageHint = "此仓库是 Mesh LLM 分层封装，已改为下载原始完整模型"
+        override val pasteUrlDownload = "粘贴下载网址"
+        override val hfSettingsTitle = "Hugging Face 设置"
+        override val hfEndpointLabel = "API 端点"
+        override val hfTokenLabel = "Access Token"
+        override val hfSettingsHint = "端点留空则使用 huggingface.co。Token 只会发送到 huggingface.co，可留空。"
         override val pdfProcessing = "PDF 处理"
         override val selectPdfEngine = "选择 PDF 解析引擎"
         override val pdfBoxRecommended = "PdfBox (推荐)"
@@ -990,6 +1095,8 @@ object AppStringsCatalog {
         override val schedulesSubtitle = "管理排程執行的任務"
         override val notificationsTitle = "通知"
         override val notificationsSubtitle = "通知開關與類型設定"
+        override val expiryTitle = "保質期管理"
+        override val expirySubtitle = "掃描包裝日期，追蹤到期與提醒"
         override val aboutTitle = "關於"
         override val aboutSubtitle = "版本資訊與開放原始碼授權"
         override val themeMode = "主題模式"
@@ -1080,7 +1187,7 @@ object AppStringsCatalog {
         override val openFile = "開啟"
         override val share = "分享"
         override val supportedPlatforms = "支援平台"
-        override val supportedPlatformsList = "• B站 (bilibili.com)\n• YouTube\n• 抖音\n• 快手\n• 優酷\n• 更多平台陸續新增..."
+        override val supportedPlatformsList = "• B站 (bilibili.com)\n• YouTube\n• 抖音\n• 快手\n• 優酷\n• 微博"
         override val fileNotFound = "檔案不存在"
         override val noVideoPlayer = "找不到可用的影片播放器"
         override val shareVideo = "分享影片"
@@ -1102,6 +1209,7 @@ object AppStringsCatalog {
         override val autoBackup = "自動備份"
         override val autoBackupDesc = "定期自動備份應用程式資料"
         override val backupPath = "備份路徑"
+        override val backupPathSet = "已選擇備份資料夾"
         override val backupComingSoon = "備份功能即將推出"
         override val backupNow = "立即備份"
         override val webDavStorage = "雲端儲存 (WebDAV)"
@@ -1120,6 +1228,34 @@ object AppStringsCatalog {
         override val resetDataWarning = "清除所有應用程式資料，此操作無法復原"
         override val dataResetComingSoon = "資料重設功能即將推出"
         override val resetAllData = "重設所有資料"
+        override val selectBackupFolder = "選擇備份資料夾"
+        override val restoreData = "還原"
+        override val backupDone = "備份成功"
+        override val restoreDone = "還原成功，應用程式將重啟生效"
+        override val backupFail = "備份失敗"
+        override val restoreFail = "還原失敗"
+        override val restoreWarningTitle = "確認還原"
+        override val restoreWarningBody = "還原將清空目前所有資料並覆蓋為備份內容，此操作不可復原。10 秒後確認按鈕才會啟用。"
+        override val resetWarningTitle = "確認重設"
+        override val confirmRestore = "確認還原（10秒）"
+        override val resetDone = "已重設所有資料"
+        override val loadAndUse = "載入使用"
+        override val localModelLoaded = "本地模型已載入"
+        override val arm32Unsupported = "目前裝置為 32 位元 ARM，暫不支援本地模型推論（需 64 位元 arm64-v8a）。"
+        override val insufficientMemory = "記憶體不足，無法載入此模型"
+        override val errorInsufficientStorage = "儲存空間不足，無法下載"
+        override val etaLabel = "剩餘"
+        override val engineInstallTitle = "安裝本地推論引擎"
+        override val engineInstallBody = "本地推論引擎以最高壓縮存放於安裝包內，首次使用需解壓到本機（約需數十 MB 空間與數秒時間）。是否現在解壓？"
+        override val engineInstalling = "正在解壓引擎"
+        override val engineInstallDone = "引擎已就緒"
+        override val engineInstallFailed = "引擎解壓失敗，請重試"
+        override val customSlotReserved = "尚未放入"
+        override val customSlotHint = "為專屬模型預留的位置。把 GGUF 放進來即可直接載入使用，不需改動其他設定。"
+        override val customSlotImport = "匯入模型"
+        override val activeDownloadsFormat = "%d 個模型下載中"
+        override val resumeDownload = "繼續下載"
+        override val downloadInterrupted = "下載中斷，已保留進度，可在「已下載」中繼續"
         override val pythonEnvironment = "Python 環境"
         override val pythonEnvironmentDesc = "設定 Python 解譯器路徑，用於執行 MCP 伺服器"
         override val pythonPath = "Python 路徑"
@@ -1159,6 +1295,27 @@ object AppStringsCatalog {
         override val downloadUrlLabel = "下載連結"
         override val fileNameOptional = "檔案名稱（可選）"
         override val ggufDownloadHint = "支援從 Hugging Face 或 ModelScope 下載 GGUF 格式模型"
+        override val hfSearchTab = "搜尋"
+        override val hfSearchHint = "搜尋 Hugging Face 上的 GGUF 模型"
+        override val hfSearchAction = "搜尋"
+        override val hfSortDownloads = "下載數"
+        override val hfSortLikes = "按讚數"
+        override val hfSortRecent = "最近更新"
+        override val hfSortRelevance = "相關度"
+        override val hfLoadMore = "載入更多"
+        override val hfNoResults = "沒有找到符合的模型"
+        override val hfNoGgufFiles = "這個倉庫沒有可直接下載的 GGUF 檔案"
+        override val hfGatedBadge = "需授權"
+        override val hfFilesLoading = "正在讀取檔案…"
+        override val hfErrorNetwork = "無法連線到 Hugging Face，請檢查網路"
+        override val hfErrorHttp = "Hugging Face 回應錯誤（%d）"
+        override val hfErrorAuth = "這個模型需要 Hugging Face Token，請先在設定中填入"
+        override val hfLayerPackageHint = "這個倉庫是 Mesh LLM 分層封裝，已改為下載原始完整模型"
+        override val pasteUrlDownload = "貼上下載網址"
+        override val hfSettingsTitle = "Hugging Face 設定"
+        override val hfEndpointLabel = "API 端點"
+        override val hfTokenLabel = "Access Token"
+        override val hfSettingsHint = "端點留空則使用 huggingface.co。Token 只會送到 huggingface.co，可留空。"
         override val pdfProcessing = "PDF 處理"
         override val selectPdfEngine = "選擇 PDF 解析引擎"
         override val pdfBoxRecommended = "PdfBox（推薦）"
@@ -1443,6 +1600,8 @@ object AppStringsCatalog {
         override val schedulesSubtitle = "Manage scheduled tasks"
         override val notificationsTitle = "Notifications"
         override val notificationsSubtitle = "Notification toggles and types"
+        override val expiryTitle = "Expiry tracker"
+        override val expirySubtitle = "Scan expiry dates, track and get reminders"
         override val aboutTitle = "About"
         override val aboutSubtitle = "Version info and open-source licenses"
         override val themeMode = "Theme Mode"
@@ -1533,7 +1692,7 @@ object AppStringsCatalog {
         override val openFile = "Open"
         override val share = "Share"
         override val supportedPlatforms = "Supported platforms"
-        override val supportedPlatformsList = "• Bilibili (bilibili.com)\n• YouTube\n• Douyin\n• Kuaishou\n• Youku\n• More platforms coming soon..."
+        override val supportedPlatformsList = "• Bilibili (bilibili.com)\n• YouTube\n• Douyin\n• Kuaishou\n• Youku\n• Weibo"
         override val fileNotFound = "File not found"
         override val noVideoPlayer = "No video player available"
         override val shareVideo = "Share video"
@@ -1555,6 +1714,7 @@ object AppStringsCatalog {
         override val autoBackup = "Auto Backup"
         override val autoBackupDesc = "Regularly back up app data automatically"
         override val backupPath = "Backup Path"
+        override val backupPathSet = "Backup folder selected"
         override val backupComingSoon = "Backup feature is coming soon"
         override val backupNow = "Back Up Now"
         override val webDavStorage = "Cloud Storage (WebDAV)"
@@ -1573,6 +1733,34 @@ object AppStringsCatalog {
         override val resetDataWarning = "Clears all app data. This action cannot be undone."
         override val dataResetComingSoon = "Data reset feature is coming soon"
         override val resetAllData = "Reset All Data"
+        override val selectBackupFolder = "Select backup folder"
+        override val restoreData = "Restore"
+        override val backupDone = "Backup succeeded"
+        override val restoreDone = "Restore succeeded, app will restart"
+        override val backupFail = "Backup failed"
+        override val restoreFail = "Restore failed"
+        override val restoreWarningTitle = "Confirm Restore"
+        override val restoreWarningBody = "Restoring will clear all current data and overwrite it with the backup. This cannot be undone. The confirm button enables after 10 seconds."
+        override val resetWarningTitle = "Confirm Reset"
+        override val confirmRestore = "Confirm Restore (10s)"
+        override val resetDone = "All data has been reset"
+        override val loadAndUse = "Load & Use"
+        override val localModelLoaded = "Local model loaded"
+        override val arm32Unsupported = "This device is 32-bit ARM. Local model inference is not supported (64-bit arm64-v8a required)."
+        override val insufficientMemory = "Not enough memory to load this model"
+        override val errorInsufficientStorage = "Not enough storage space to download"
+        override val etaLabel = "Left"
+        override val engineInstallTitle = "Install local inference engine"
+        override val engineInstallBody = "The local inference engine is bundled in this app with maximum compression. First use extracts it to this device (tens of MB of space, a few seconds). Extract now?"
+        override val engineInstalling = "Extracting engine"
+        override val engineInstallDone = "Engine is ready"
+        override val engineInstallFailed = "Engine extraction failed. Please retry."
+        override val customSlotReserved = "Not added yet"
+        override val customSlotHint = "Reserved for your own model. Drop a GGUF in and it can be loaded right away, no other setup needed."
+        override val customSlotImport = "Import model"
+        override val activeDownloadsFormat = "%d models downloading"
+        override val resumeDownload = "Resume"
+        override val downloadInterrupted = "Download interrupted. Progress was kept — resume it from the Downloaded tab."
         override val pythonEnvironment = "Python Environment"
         override val pythonEnvironmentDesc = "Configure the Python interpreter path used to run MCP servers"
         override val pythonPath = "Python Path"
@@ -1612,6 +1800,28 @@ object AppStringsCatalog {
         override val downloadUrlLabel = "Download URL"
         override val fileNameOptional = "File Name (optional)"
         override val ggufDownloadHint = "Supports downloading GGUF models from Hugging Face or ModelScope"
+        override val hfSearchTab = "Search"
+        override val hfSearchHint = "Search GGUF models on Hugging Face"
+        override val hfSearchAction = "Search"
+        override val hfSortDownloads = "Downloads"
+        override val hfSortLikes = "Likes"
+        override val hfSortRecent = "Recently updated"
+        override val hfSortRelevance = "Relevance"
+        override val hfLoadMore = "Load more"
+        override val hfNoResults = "No matching models"
+        override val hfNoGgufFiles = "This repository has no downloadable GGUF files"
+        override val hfGatedBadge = "Gated"
+        override val hfFilesLoading = "Loading files…"
+        override val hfErrorNetwork = "Cannot reach Hugging Face — check your connection"
+        override val hfErrorHttp = "Hugging Face returned an error (%d)"
+        override val hfErrorAuth = "This model needs a Hugging Face token — add one in Settings"
+        override val hfLayerPackageHint =
+            "This is a Mesh LLM layer package — downloading the original full model instead"
+        override val pasteUrlDownload = "Paste a download URL"
+        override val hfSettingsTitle = "Hugging Face Settings"
+        override val hfEndpointLabel = "API Endpoint"
+        override val hfTokenLabel = "Access Token"
+        override val hfSettingsHint = "Leave the endpoint empty to use huggingface.co. The token is only sent to huggingface.co and may be left empty."
         override val pdfProcessing = "PDF Processing"
         override val selectPdfEngine = "Select PDF Parsing Engine"
         override val pdfBoxRecommended = "PdfBox (Recommended)"
@@ -1896,6 +2106,8 @@ object AppStringsCatalog {
         override val schedulesSubtitle = "スケジュール実行の管理"
         override val notificationsTitle = "通知"
         override val notificationsSubtitle = "通知スイッチとタイプ設定"
+        override val expiryTitle = "賞味期限管理"
+        override val expirySubtitle = "期限をスキャンして通知でお知らせ"
         override val aboutTitle = "情報"
         override val aboutSubtitle = "バージョン情報とオープンソースライセンス"
         override val themeMode = "テーマモード"
@@ -1986,7 +2198,7 @@ object AppStringsCatalog {
         override val openFile = "開く"
         override val share = "共有"
         override val supportedPlatforms = "対応プラットフォーム"
-        override val supportedPlatformsList = "• Bilibili (bilibili.com)\n• YouTube\n• Douyin\n• Kuaishou\n• Youku\n• 他のプラットフォームも順次追加予定..."
+        override val supportedPlatformsList = "• Bilibili (bilibili.com)\n• YouTube\n• Douyin\n• Kuaishou\n• Youku\n• 微博"
         override val fileNotFound = "ファイルが存在しません"
         override val noVideoPlayer = "動画プレーヤーが見つかりません"
         override val shareVideo = "動画を共有"
@@ -2008,6 +2220,7 @@ object AppStringsCatalog {
         override val autoBackup = "自動バックアップ"
         override val autoBackupDesc = "アプリデータを定期的に自動バックアップ"
         override val backupPath = "バックアップ先パス"
+        override val backupPathSet = "バックアップフォルダを選択しました"
         override val backupComingSoon = "バックアップ機能は近日公開予定"
         override val backupNow = "今すぐバックアップ"
         override val webDavStorage = "クラウドストレージ (WebDAV)"
@@ -2026,6 +2239,34 @@ object AppStringsCatalog {
         override val resetDataWarning = "すべてのアプリデータを削除します。この操作は元に戻せません"
         override val dataResetComingSoon = "データリセット機能は近日公開予定"
         override val resetAllData = "すべてのデータをリセット"
+        override val selectBackupFolder = "バックアップフォルダを選択"
+        override val restoreData = "復元"
+        override val backupDone = "バックアップに成功しました"
+        override val restoreDone = "復元に成功しました。アプリを再起動してください"
+        override val backupFail = "バックアップに失敗しました"
+        override val restoreFail = "復元に失敗しました"
+        override val restoreWarningTitle = "復元の確認"
+        override val restoreWarningBody = "復元すると現在のデータがすべて消去され、バックアップの内容で上書きされます。この操作は取り消せません。10 秒後に確認ボタンが有効になります。"
+        override val resetWarningTitle = "リセットの確認"
+        override val confirmRestore = "復元を確認（10秒）"
+        override val resetDone = "すべてのデータをリセットしました"
+        override val loadAndUse = "読み込んで使用"
+        override val localModelLoaded = "ローカルモデルを読み込みました"
+        override val arm32Unsupported = "この端末は 32 ビット ARM のため、ローカルモデルの推論には対応していません（64 ビット arm64-v8a が必要です）。"
+        override val insufficientMemory = "メモリが不足しているため、このモデルを読み込めません"
+        override val errorInsufficientStorage = "空き容量が不足しているため、ダウンロードできません"
+        override val etaLabel = "残り"
+        override val engineInstallTitle = "ローカル推論エンジンのインストール"
+        override val engineInstallBody = "ローカル推論エンジンは最大圧縮でアプリに同梱されています。初回利用時は端末へ解凍が必要です（数十 MB の容量と数秒かかります）。今すぐ解凍しますか？"
+        override val engineInstalling = "エンジンを解凍しています"
+        override val engineInstallDone = "エンジンの準備が完了しました"
+        override val engineInstallFailed = "エンジンの解凍に失敗しました。再試行してください。"
+        override val customSlotReserved = "未設定"
+        override val customSlotHint = "専用モデル用の予約枠です。GGUF を入れるだけでそのまま読み込めます（他の設定変更は不要）。"
+        override val customSlotImport = "モデルをインポート"
+        override val activeDownloadsFormat = "%d 件のモデルをダウンロード中"
+        override val resumeDownload = "再開"
+        override val downloadInterrupted = "ダウンロードが中断されました。進捗は保存されています。「ダウンロード済み」から再開できます。"
         override val pythonEnvironment = "Python 環境"
         override val pythonEnvironmentDesc = "MCP サーバーを実行するための Python インタープリタのパスを設定します"
         override val pythonPath = "Python パス"
@@ -2065,6 +2306,28 @@ object AppStringsCatalog {
         override val downloadUrlLabel = "ダウンロードリンク"
         override val fileNameOptional = "ファイル名 (任意)"
         override val ggufDownloadHint = "Hugging Face または ModelScope から GGUF 形式のモデルをダウンロードできます"
+        override val hfSearchTab = "検索"
+        override val hfSearchHint = "Hugging Face の GGUF モデルを検索"
+        override val hfSearchAction = "検索"
+        override val hfSortDownloads = "ダウンロード数"
+        override val hfSortLikes = "いいね数"
+        override val hfSortRecent = "更新が新しい順"
+        override val hfSortRelevance = "関連度"
+        override val hfLoadMore = "もっと読み込む"
+        override val hfNoResults = "該当するモデルが見つかりません"
+        override val hfNoGgufFiles = "このリポジトリにダウンロード可能な GGUF ファイルはありません"
+        override val hfGatedBadge = "要認証"
+        override val hfFilesLoading = "ファイルを読み込み中…"
+        override val hfErrorNetwork = "Hugging Face に接続できません。ネットワークを確認してください"
+        override val hfErrorHttp = "Hugging Face がエラーを返しました（%d）"
+        override val hfErrorAuth = "このモデルには Hugging Face トークンが必要です。設定で入力してください"
+        override val hfLayerPackageHint =
+            "これは Mesh LLM のレイヤーパッケージです。元の完全なモデルをダウンロードします"
+        override val pasteUrlDownload = "ダウンロード URL を貼り付け"
+        override val hfSettingsTitle = "Hugging Face 設定"
+        override val hfEndpointLabel = "API エンドポイント"
+        override val hfTokenLabel = "アクセストークン"
+        override val hfSettingsHint = "エンドポイントを空にすると huggingface.co を使用します。トークンは huggingface.co にのみ送信され、空でも構いません。"
         override val pdfProcessing = "PDF 処理"
         override val selectPdfEngine = "PDF 解析エンジンを選択"
         override val pdfBoxRecommended = "PdfBox (おすすめ)"

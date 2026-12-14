@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a6d6d454-0b79-4998-8b1b-a838cee95b7d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\AI\\spcrk\\.archify\\architecture-layer-hotspots-20261213-1645\\candidate.json",
+  "output": "E:\\AI\\spcrk\\docs\\security-audit-2026-12\\diagrams\\06-layer-hotspots.html",
+  "specification": {
+    "sha256": "56c2b329683dd9655488facda92dccb54056f847a56d4b1c4e751be9e814040b",
+    "bytes": 4013
+  },
+  "artifact": {
+    "sha256": "df81073973c58f25c5fb23bfdd9fcd531c8eee2fa81b49ea44d276f37a6fb4e0",
+    "bytes": 764731
+  }
+}

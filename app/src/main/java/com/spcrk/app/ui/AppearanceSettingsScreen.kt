@@ -31,7 +31,6 @@ fun AppearanceSettingsScreen(
 ) {
     val settingsStore = getAppContainer(LocalContext.current).settingsStore
     val s = com.spcrk.app.ui.l10n.appStrings()
-    val themeMode by settingsStore.themeModeFlow.collectAsState(initial = "system")
     val fontSize by settingsStore.fontSizeFlow.collectAsState(initial = 14)
     val language by settingsStore.languageFlow.collectAsState(initial = "zh")
     val zoomFactor by settingsStore.zoomFactorFlow.collectAsState(initial = 1.0f)
@@ -47,6 +46,7 @@ fun AppearanceSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.appearanceTitle) },
                 navigationIcon = {
                     IconButton(onClick = {},
@@ -81,22 +81,17 @@ modifier = Modifier.techRipple(onClick = onBackClick)) {
                     )
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        ThemeModeOption(
-                            label = s.followSystem,
-                            selected = themeMode == "system",
-                            onClick = { settingsStore.setThemeMode("system") }
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        ThemeModeOption(
-                            label = s.lightTheme,
-                            selected = themeMode == "light",
-                            onClick = { settingsStore.setThemeMode("light") }
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        // 白色/淺色主題已移除：固定深色，不提供切換
                         ThemeModeOption(
                             label = s.darkTheme,
-                            selected = themeMode == "dark",
-                            onClick = { settingsStore.setThemeMode("dark") }
+                            selected = true,
+                            onClick = { }
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "淺色主題已移除，介面固定使用深色。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

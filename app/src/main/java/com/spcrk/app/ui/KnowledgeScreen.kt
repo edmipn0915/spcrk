@@ -55,6 +55,7 @@ fun KnowledgeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.knowledge) },
                 actions = {
                     IconButton(onClick = { viewModel.toggleSearch(!uiState.isSearching) }) {

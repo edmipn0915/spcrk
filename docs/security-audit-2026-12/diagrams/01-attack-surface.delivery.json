@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5b66f42d-c36b-402c-8bac-d05d4a0f38f3",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\AI\\spcrk\\.archify\\architecture-attack-surface-20261213-1645\\candidate.json",
+  "output": "E:\\AI\\spcrk\\docs\\security-audit-2026-12\\diagrams\\01-attack-surface.html",
+  "specification": {
+    "sha256": "68bea4ca6cd8b0e1befc07bb2fb56a3abcb6e03a5dabeb52635022296f65d2ae",
+    "bytes": 3855
+  },
+  "artifact": {
+    "sha256": "e24d6ea10c866e31e8e82ed5c68b00818016932ce07f6bdcec6092d88f13828f",
+    "bytes": 767267
+  }
+}

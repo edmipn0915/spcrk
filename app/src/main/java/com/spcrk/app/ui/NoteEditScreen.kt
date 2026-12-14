@@ -51,6 +51,7 @@ fun NoteEditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
                     Text(
                         text = if (noteId != null) "编辑笔记" else "新建笔记",

@@ -33,6 +33,7 @@ fun McpSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.mcpServersTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {

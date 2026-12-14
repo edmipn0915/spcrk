@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(spcrk_llama CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(SPCRK_LLAMA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../third_party/llama.cpp")
+
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+    add_library(llamajni SHARED llama_jni_stub.cpp)
+else()
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_MTMD OFF CACHE BOOL "" FORCE)
+    set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+    set(LLAMA_CURL OFF CACHE BOOL "" FORCE)
+    set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+    set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
+    set(GGML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+    add_subdirectory(${SPCRK_LLAMA_DIR} ${CMAKE_CURRENT_BINARY_DIR}/llama.cpp EXCLUDE_FROM_ALL)
+
+    add_library(llamajni SHARED llama_jni.cpp)
+    target_compile_definitions(llamajni PRIVATE SPCRK_LLAMA=1)
+    target_include_directories(llamajni PRIVATE ${SPCRK_LLAMA_DIR}/include ${SPCRK_LLAMA_DIR}/ggml/include)
+    find_library(log-lib log)
+    target_link_libraries(llamajni PRIVATE llama ${log-lib})
+endif()
+
+target_link_libraries(llamajni PRIVATE android)

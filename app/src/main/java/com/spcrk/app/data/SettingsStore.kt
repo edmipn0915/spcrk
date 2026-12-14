@@ -2,6 +2,8 @@ package com.spcrk.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.spcrk.app.crypto.KeystoreSecrets
+import com.spcrk.app.crypto.SecretCodec
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,7 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 class SettingsStore private constructor() {
     private var prefs: SharedPreferences? = null
 
-    private val _themeModeFlow = MutableStateFlow("system")
+    /** 敏感設定（WebDAV 密碼、搜尋 API key）以 Keystore AES-256 加密存放。 */
+    private var secrets: KeystoreSecrets? = null
+
+    private val _themeModeFlow = MutableStateFlow("dark")
     val themeModeFlow: StateFlow<String> = _themeModeFlow.asStateFlow()
 
     private val _fontSizeFlow = MutableStateFlow(14)
@@ -69,6 +74,10 @@ class SettingsStore private constructor() {
     private val _webDavPasswordFlow = MutableStateFlow("")
     val webDavPasswordFlow: StateFlow<String> = _webDavPasswordFlow.asStateFlow()
 
+    /** 最近一次上傳到 WebDAV 的備份檔名（還原時預設用它）。 */
+    private val _webDavLastBackupFlow = MutableStateFlow("")
+    val webDavLastBackupFlow: StateFlow<String> = _webDavLastBackupFlow.asStateFlow()
+
     private val _pythonPathFlow = MutableStateFlow("")
     val pythonPathFlow: StateFlow<String> = _pythonPathFlow.asStateFlow()
 
@@ -99,6 +108,9 @@ class SettingsStore private constructor() {
     private val _urlContentProviderFlow = MutableStateFlow("builtin")
     val urlContentProviderFlow: StateFlow<String> = _urlContentProviderFlow.asStateFlow()
 
+    private val _hfEndpointFlow = MutableStateFlow("")
+    val hfEndpointFlow: StateFlow<String> = _hfEndpointFlow.asStateFlow()
+
     private fun systemDefaultLanguage(): String {
         val tag = java.util.Locale.getDefault().toLanguageTag()
         return when {
@@ -112,8 +124,11 @@ class SettingsStore private constructor() {
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        secrets = KeystoreSecrets(context.applicationContext)
         prefs?.let { p ->
-            _themeModeFlow.value = p.getString("theme_mode", "system") ?: "system"
+            val savedThemeMode = p.getString("theme_mode", "dark") ?: "dark"
+            _themeModeFlow.value = "dark"
+            if (savedThemeMode != "dark") p.edit().putString("theme_mode", "dark").apply()
             _fontSizeFlow.value = p.getInt("font_size", 14)
             val savedLanguage = p.getString("language", null)
             _languageFlow.value = if (savedLanguage.isNullOrBlank()) systemDefaultLanguage() else savedLanguage
@@ -133,23 +148,26 @@ class SettingsStore private constructor() {
             _backupPathFlow.value = p.getString("backup_path", "") ?: ""
             _webDavUrlFlow.value = p.getString("webdav_url", "") ?: ""
             _webDavUserFlow.value = p.getString("webdav_user", "") ?: ""
-            _webDavPasswordFlow.value = p.getString("webdav_password", "") ?: ""
+            _webDavPasswordFlow.value = readSecret(p, "webdav_password")
+            _webDavLastBackupFlow.value = p.getString("webdav_last_backup", "") ?: ""
             _pythonPathFlow.value = p.getString("python_path", "") ?: ""
             _nodePathFlow.value = p.getString("node_path", "") ?: ""
             _ollamaUrlFlow.value = p.getString("ollama_url", "http://localhost:11434") ?: "http://localhost:11434"
             _ocrEngineFlow.value = p.getString("ocr_engine", "mlkit") ?: "mlkit"
             _pdfRendererFlow.value = p.getString("pdf_renderer", "pdfbox") ?: "pdfbox"
             _searchEngineFlow.value = p.getString("search_engine", "duckduckgo") ?: "duckduckgo"
-            _searchApiKeyFlow.value = p.getString("search_api_key", "") ?: ""
+            _searchApiKeyFlow.value = readSecret(p, "search_api_key")
             _searchBaseUrlFlow.value = p.getString("search_base_url", "") ?: ""
             _searchMaxResultsFlow.value = p.getInt("search_max_results", 5)
             _urlContentProviderFlow.value = p.getString("url_content_provider", "builtin") ?: "builtin"
+            _hfEndpointFlow.value = p.getString("hf_endpoint", "") ?: ""
         }
     }
 
     fun setThemeMode(mode: String) {
-        _themeModeFlow.value = mode
-        prefs?.edit()?.putString("theme_mode", mode)?.apply()
+        // 白色/淺色主題已移除：一律深色（保留 API 以免呼叫端壞掉，並把舊值就地改寫）
+        _themeModeFlow.value = "dark"
+        prefs?.edit()?.putString("theme_mode", "dark")?.apply()
     }
 
     fun setFontSize(size: Int) {
@@ -244,7 +262,12 @@ class SettingsStore private constructor() {
 
     fun setWebDavPassword(password: String) {
         _webDavPasswordFlow.value = password
-        prefs?.edit()?.putString("webdav_password", password)?.apply()
+        writeSecret("webdav_password", password)
+    }
+
+    fun setWebDavLastBackup(fileName: String) {
+        _webDavLastBackupFlow.value = fileName
+        prefs?.edit()?.putString("webdav_last_backup", fileName)?.apply()
     }
 
     fun setPythonPath(path: String) {
@@ -279,7 +302,7 @@ class SettingsStore private constructor() {
 
     fun setSearchApiKey(apiKey: String) {
         _searchApiKeyFlow.value = apiKey
-        prefs?.edit()?.putString("search_api_key", apiKey)?.apply()
+        writeSecret("search_api_key", apiKey)
     }
 
     fun setSearchBaseUrl(baseUrl: String) {
@@ -295,6 +318,106 @@ class SettingsStore private constructor() {
     fun setUrlContentProvider(provider: String) {
         _urlContentProviderFlow.value = provider
         prefs?.edit()?.putString("url_content_provider", provider)?.apply()
+    }
+
+    /** HuggingFace 端點（鏡像站）。留空代表使用官方 huggingface.co。 */
+    fun setHfEndpoint(endpoint: String) {
+        _hfEndpointFlow.value = endpoint
+        prefs?.edit()?.putString("hf_endpoint", endpoint)?.apply()
+    }
+
+    /** 清空所有設定（重置使用）。 */
+    fun wipe() {
+        prefs?.edit()?.clear()?.apply()
+        _themeModeFlow.value = "dark"
+        _fontSizeFlow.value = 14
+        _languageFlow.value = systemDefaultLanguage()
+        _zoomFactorFlow.value = 1.0f
+        _showColorPicker.value = false
+        _selectedColorFlow.value = 0xFF00BCD4
+        _backgroundFlow.value = "bg1"
+        _customBackgroundUriFlow.value = ""
+        _defaultModelIdFlow.value = ""
+        _quickModelIdFlow.value = ""
+        _translateModelIdFlow.value = ""
+        _topicNamingModelIdFlow.value = ""
+        _notificationEnabledFlow.value = true
+        _notificationSoundFlow.value = true
+        _notificationVibrationFlow.value = true
+        _autoBackupFlow.value = false
+        _backupPathFlow.value = ""
+        _webDavUrlFlow.value = ""
+        _webDavUserFlow.value = ""
+        _webDavPasswordFlow.value = ""
+        _webDavLastBackupFlow.value = ""
+        _pythonPathFlow.value = ""
+        _nodePathFlow.value = ""
+        _ollamaUrlFlow.value = "http://localhost:11434"
+        _ocrEngineFlow.value = "mlkit"
+        _pdfRendererFlow.value = "pdfbox"
+        _searchEngineFlow.value = "duckduckgo"
+        _searchApiKeyFlow.value = ""
+        _searchBaseUrlFlow.value = ""
+        _searchMaxResultsFlow.value = 5
+        _urlContentProviderFlow.value = "builtin"
+        _hfEndpointFlow.value = ""
+    }
+
+    /** 從 prefs 重新讀取所有設定（還原後同步 StateFlow）。 */
+    fun reload() {
+        prefs?.let { p ->
+            val savedThemeMode = p.getString("theme_mode", "dark") ?: "dark"
+            _themeModeFlow.value = "dark"
+            if (savedThemeMode != "dark") p.edit().putString("theme_mode", "dark").apply()
+            _fontSizeFlow.value = p.getInt("font_size", 14)
+            _languageFlow.value = p.getString("language", null)?.takeIf { it.isNotBlank() } ?: systemDefaultLanguage()
+            _zoomFactorFlow.value = p.getFloat("zoom_factor", 1.0f)
+            _selectedColorFlow.value = p.getLong("selected_color", 0xFF00BCD4)
+            _backgroundFlow.value = p.getString("background", "bg1") ?: "bg1"
+            _customBackgroundUriFlow.value = p.getString("custom_background_uri", "") ?: ""
+            _showColorPicker.value = p.getBoolean("show_color_picker", false)
+            _defaultModelIdFlow.value = p.getString("default_model_id", "") ?: ""
+            _quickModelIdFlow.value = p.getString("quick_model_id", "") ?: ""
+            _translateModelIdFlow.value = p.getString("translate_model_id", "") ?: ""
+            _topicNamingModelIdFlow.value = p.getString("topic_naming_model_id", "") ?: ""
+            _notificationEnabledFlow.value = p.getBoolean("notification_enabled", true)
+            _notificationSoundFlow.value = p.getBoolean("notification_sound", true)
+            _notificationVibrationFlow.value = p.getBoolean("notification_vibration", true)
+            _autoBackupFlow.value = p.getBoolean("auto_backup", false)
+            _backupPathFlow.value = p.getString("backup_path", "") ?: ""
+            _webDavUrlFlow.value = p.getString("webdav_url", "") ?: ""
+            _webDavUserFlow.value = p.getString("webdav_user", "") ?: ""
+            _webDavPasswordFlow.value = readSecret(p, "webdav_password")
+            _webDavLastBackupFlow.value = p.getString("webdav_last_backup", "") ?: ""
+            _pythonPathFlow.value = p.getString("python_path", "") ?: ""
+            _nodePathFlow.value = p.getString("node_path", "") ?: ""
+            _ollamaUrlFlow.value = p.getString("ollama_url", "http://localhost:11434") ?: "http://localhost:11434"
+            _ocrEngineFlow.value = p.getString("ocr_engine", "mlkit") ?: "mlkit"
+            _pdfRendererFlow.value = p.getString("pdf_renderer", "pdfbox") ?: "pdfbox"
+            _searchEngineFlow.value = p.getString("search_engine", "duckduckgo") ?: "duckduckgo"
+            _searchApiKeyFlow.value = readSecret(p, "search_api_key")
+            _searchBaseUrlFlow.value = p.getString("search_base_url", "") ?: ""
+            _searchMaxResultsFlow.value = p.getInt("search_max_results", 5)
+            _urlContentProviderFlow.value = p.getString("url_content_provider", "builtin") ?: "builtin"
+            _hfEndpointFlow.value = p.getString("hf_endpoint", "") ?: ""
+        }
+    }
+
+    // ---- 敏感值：Keystore 加密存放，舊明文首次讀取時就地遷移 ----
+
+    private fun readSecret(p: SharedPreferences, key: String): String {
+        val stored = p.getString(key, "") ?: ""
+        val store = secrets ?: return stored
+        val value = store.decrypt(stored)
+        if (stored.isNotEmpty() && !SecretCodec.isEncrypted(stored)) {
+            p.edit().putString(key, store.encrypt(value)).apply()
+        }
+        return value
+    }
+
+    private fun writeSecret(key: String, value: String) {
+        val stored = secrets?.encrypt(value) ?: value
+        prefs?.edit()?.putString(key, stored)?.apply()
     }
 
     companion object {

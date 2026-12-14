@@ -1,3 +1,6 @@
+import org.tukaani.xz.LZMA2Options
+import org.tukaani.xz.XZOutputStream
+
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
@@ -26,7 +29,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode 1
-        versionName "1.0 测试版"
+        versionName "1.0"
 
         // 由 local.properties 的 youtube.api.key 注入；留空時 YouTube 解析會回報「未設定」
         buildConfigField "String", "YOUTUBE_API_KEY", "\"${youtubeApiKey}\""
@@ -39,13 +42,29 @@ android {
 
     buildTypes {
         release {
+            signingConfig signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
+    externalNativeBuild {
+        cmake {
+            path file("src/main/cpp/CMakeLists.txt")
+        }
+    }
+
+    lint {
+        disable 'InvalidFragmentVersionForActivityResult'
+    }
+
     // PDFBox/POI/log4j 的 jar 重复包含 META-INF 资源，统一排除避免打包冲突
     packaging {
+        jniLibs {
+            // 本地推論引擎不直接打進 lib/，改以最高壓縮的 assets/engine/**/*.xz 隨 App 發佈，
+            // 由 EngineInstaller 在進入「本地模型」頁時按需解壓到 filesDir。
+            excludes += ['**/libllamajni.so']
+        }
         resources {
             excludes += [
                 'META-INF/DEPENDENCIES',
@@ -55,6 +74,20 @@ android {
                 'META-INF/NOTICE.txt',
                 'META-INF/INDEX.LIST'
             ]
+        }
+    }
+
+    androidResources {
+        // .xz 已壓縮過，避免 AGP 再次嘗試壓縮（也讓 AssetFileDescriptor 可取用）
+        noCompress += 'xz'
+    }
+
+    sourceSets {
+        debug {
+            assets.srcDir("$buildDir/generated/engineAssets/debug")
+        }
+        release {
+            assets.srcDir("$buildDir/generated/engineAssets/release")
         }
     }
 
@@ -94,6 +127,10 @@ dependencies {
     implementation "androidx.compose.material:material-icons-extended:1.5.4"
 
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-process:2.6.2'
+
+    // XZ/LZMA2：解壓隨 App 發佈的壓縮引擎（assets/engine/**/*.xz）
+    implementation 'org.tukaani:xz:1.9'
     implementation 'androidx.navigation:navigation-compose:2.7.5'
 
     // Network
@@ -144,5 +181,108 @@ chaquopy {
     defaultConfig {
         version = "3.11"
         buildPython("C:/Users/TPP/AppData/Roaming/uv/python/cpython-3.11-windows-x86_64-none/python.exe")
+    }
+}
+
+// ---- 引擎最高壓縮：把 CMake 產出的 libllamajni.so 先 strip 再以 LZMA2(preset 9) 壓成 assets/engine/<abi>/*.xz ----
+def engineAbis = ['arm64-v8a', 'x86_64']
+
+def ndkStripTool = {
+    def os = System.getProperty('os.name').toLowerCase()
+    String hostTag
+    String exeSuffix
+    if (os.contains('windows')) {
+        hostTag = 'windows-x86_64'
+        exeSuffix = '.exe'
+    } else if (os.contains('mac') || os.contains('darwin')) {
+        hostTag = 'darwin-x86_64'
+        exeSuffix = ''
+    } else {
+        hostTag = 'linux-x86_64'
+        exeSuffix = ''
+    }
+    return new File(android.ndkDirectory, "toolchains/llvm/prebuilt/${hostTag}/bin/llvm-strip${exeSuffix}")
+}
+
+def registerEngineCompressTask = { String variantName, String cmakeVariant, String nativeTaskName ->
+    def outDir = file("$buildDir/generated/engineAssets/$variantName")
+    def stagingDir = file("$buildDir/generated/engineStaging/$variantName")
+    def cxxRoot = file("$buildDir/intermediates/cxx/$cmakeVariant")
+    tasks.register("compressEngineAssets${variantName.capitalize()}") {
+        group = 'engine'
+        description = "strip + LZMA2-compress libllamajni.so into assets/engine for the $variantName variant"
+        dependsOn nativeTaskName
+        inputs.files(fileTree(cxxRoot) { include '**/obj/**/libllamajni.so' })
+            .withPropertyName("engineObj${variantName.capitalize()}")
+            .optional()
+        outputs.dir(outDir)
+        doLast {
+            def stripTool = ndkStripTool()
+            if (!stripTool.isFile()) {
+                throw new GradleException("compressEngineAssets: llvm-strip not found at ${stripTool}")
+            }
+            delete(outDir)
+            delete(stagingDir)
+            engineAbis.each { abi ->
+                def candidates = fileTree(cxxRoot) { include "**/obj/${abi}/libllamajni.so" }.files
+                if (candidates.isEmpty()) {
+                    throw new GradleException(
+                        "compressEngineAssets: ${abi} libllamajni.so not found under ${cxxRoot}"
+                    )
+                }
+                def src = null
+                long newest = -1L
+                candidates.each { f ->
+                    if (f.lastModified() > newest) {
+                        newest = f.lastModified()
+                        src = f
+                    }
+                }
+
+                def stripped = new File(stagingDir, "${abi}/libllamajni.so")
+                stripped.parentFile.mkdirs()
+                stripped.delete()
+                src.withInputStream { input -> stripped.withOutputStream { out -> out << input } }
+                project.exec { commandLine stripTool.absolutePath, '--strip-unneeded', stripped.absolutePath }
+
+                def dst = new File(outDir, "engine/${abi}/libllamajni.so.xz")
+                dst.parentFile.mkdirs()
+                def xz = new XZOutputStream(
+                    new BufferedOutputStream(new FileOutputStream(dst)),
+                    new LZMA2Options(9)
+                )
+                try {
+                    stripped.withInputStream { input ->
+                        byte[] buf = new byte[65536]
+                        int n
+                        while ((n = input.read(buf)) > 0) {
+                            xz.write(buf, 0, n)
+                        }
+                    }
+                } finally {
+                    xz.close()
+                }
+                logger.lifecycle(
+                    "engine: ${abi} raw=${src.length()} stripped=${stripped.length()} xz=${dst.length()} bytes"
+                )
+            }
+            delete(stagingDir)
+        }
+    }
+}
+
+def compressEngineDebug = registerEngineCompressTask('debug', 'Debug', 'externalNativeBuildDebug')
+def compressEngineRelease = registerEngineCompressTask('release', 'RelWithDebInfo', 'externalNativeBuildRelease')
+
+tasks.matching { it.name == 'mergeDebugAssets' }.configureEach { dependsOn compressEngineDebug }
+tasks.matching { it.name == 'mergeReleaseAssets' }.configureEach { dependsOn compressEngineRelease }
+
+// 生成的 assets 目錄也被 lint 的模型讀取，需顯式宣告依賴，否則 Gradle 會以隱式依賴為由建置失敗
+tasks.matching { it.name.startsWith('lint') }.configureEach { t ->
+    def name = t.name.toLowerCase()
+    if (name.contains('release')) {
+        t.dependsOn compressEngineRelease
+    } else if (name.contains('debug')) {
+        t.dependsOn compressEngineDebug
     }
 }

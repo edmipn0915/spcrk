@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "442d2ee6-9896-47b9-9893-54d3e991b1f2",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\AI\\spcrk\\.archify\\architecture-hf-pipeline-20261213-1645\\candidate.json",
+  "output": "E:\\AI\\spcrk\\docs\\security-audit-2026-12\\diagrams\\05-hf-pipeline.html",
+  "specification": {
+    "sha256": "b878be41b3bc9d8bdb47d745c194dce6a43b317d7ec00bf33973238835056147",
+    "bytes": 3522
+  },
+  "artifact": {
+    "sha256": "9fc794c6ee530fa070f74f90c5fe941699de8a88a4be7c574fb47708d49aeb17",
+    "bytes": 765026
+  }
+}

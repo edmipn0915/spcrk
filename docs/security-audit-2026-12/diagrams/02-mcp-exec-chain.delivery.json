@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "457ad84c-495e-4bf9-86bf-7269cdaf0d12",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\AI\\spcrk\\.archify\\architecture-mcp-exec-chain-20261213-1645\\candidate.json",
+  "output": "E:\\AI\\spcrk\\docs\\security-audit-2026-12\\diagrams\\02-mcp-exec-chain.html",
+  "specification": {
+    "sha256": "16fd953e79bbe5c4fa5cc023d9fe6b5a618e2895504c8cdfedcee8a450eec95d",
+    "bytes": 3109
+  },
+  "artifact": {
+    "sha256": "226d5950cb6d4f2ce157cca02f2d344bbdaa62edc88706c5bfd20222588ce829",
+    "bytes": 759541
+  }
+}

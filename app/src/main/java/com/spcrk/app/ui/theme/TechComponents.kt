@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
@@ -195,8 +194,7 @@ fun TechTextField(
     val colorScheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val isDark = isSystemInDarkTheme()
-    val glow = if (isDark) DarkShadowElevation.glow else LightShadowElevation.glow
+    val glow = DarkShadowElevation.glow
 
     val borderColor by animateColorAsState(
         targetValue = when {
@@ -282,8 +280,7 @@ fun TechSwitch(
     enabled: Boolean = true
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val isDark = isSystemInDarkTheme()
-    val trackOff = if (isDark) SwitchTrackOffDark else SwitchTrackOffLight
+    val trackOff = SwitchTrackOffDark
 
     val thumbOffset by animateDpAsState(
         targetValue = if (checked) 18.dp else 0.dp,
@@ -345,25 +342,12 @@ fun TechCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
     val colorScheme = MaterialTheme.colorScheme
 
-    val cardModifier = if (isDark) {
-        modifier
-            .clip(CardCorner)
-            .background(colorScheme.surface, CardCorner)
-            .border(width = 1.dp, color = colorScheme.border, shape = CardCorner)
-    } else {
-        modifier
-            .shadow(
-                elevation = CardLightShadowElevation.dp,
-                shape = CardCorner,
-                ambientColor = CardLightShadowColor,
-                spotColor = CardLightShadowColor
-            )
-            .clip(CardCorner)
-            .background(colorScheme.surface, CardCorner)
-    }
+    val cardModifier = modifier
+        .clip(CardCorner)
+        .background(colorScheme.surface, CardCorner)
+        .border(width = 1.dp, color = colorScheme.border, shape = CardCorner)
 
     Box(
         modifier = cardModifier.padding(SpacingTokens.screenEdge) // 16dp

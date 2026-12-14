@@ -36,3 +36,5 @@ Thumbs.db
 /compile_log.txt
 /.trae/
 /tmp_*
+*.apk
+.archify/

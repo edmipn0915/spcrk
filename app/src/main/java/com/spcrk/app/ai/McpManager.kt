@@ -5,6 +5,8 @@ import com.spcrk.app.ai.api.McpService
 import com.spcrk.app.ai.api.McpTool
 import com.spcrk.app.ai.api.McpToolInvocation
 import com.spcrk.app.data.McpServer
+import com.spcrk.app.security.McpCommandPolicy
+import com.spcrk.app.security.UrlPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -116,7 +118,7 @@ class McpManager : McpService {
 
     private fun loadToolsFromStdio(server: McpServer) {
         try {
-            val process = ProcessBuilder(server.command, *server.args.split(" ").toTypedArray()).start()
+            val process = McpCommandPolicy.start(server.command, server.args)
             process.outputStream.use { it.write((buildJsonRpcRequest("tools/list").toString() + "\n").toByteArray()) }
             val result = process.inputStream.bufferedReader().readText()
             process.destroy()
@@ -172,7 +174,7 @@ class McpManager : McpService {
 
     private suspend fun callToolStdio(server: McpServer, request: JSONObject): String = withContext(Dispatchers.IO) {
         try {
-            val process = ProcessBuilder(server.command, *server.args.split(" ").toTypedArray()).start()
+            val process = McpCommandPolicy.start(server.command, server.args)
             process.outputStream.use { it.write((request.toString() + "\n").toByteArray()) }
             val result = process.inputStream.bufferedReader().readText()
             process.destroy()
@@ -296,6 +298,13 @@ class McpManager : McpService {
             } ?: json.optString("args", "")
             val url = json.optString("url", "")
             val headers = if (json.has("headers")) json.optJSONObject("headers")?.toString() ?: "" else ""
+            // 匯入即驗證：stdio 的命令必須通過安全政策；HTTP 型必須是 http(s) 且 host 合理
+            val valid = if (connectionType == "stdio") {
+                McpCommandPolicy.isAllowed(command)
+            } else {
+                UrlPolicy.isHttpUrl(url)
+            }
+            if (!valid) return null
             McpServer(name = name, connectionType = connectionType, command = command, args = args, url = url, headers = headers, isEnabled = true, source = source)
         } catch (e: Exception) {
             println("[McpManager] parse MCP json failed: ${e.message}")

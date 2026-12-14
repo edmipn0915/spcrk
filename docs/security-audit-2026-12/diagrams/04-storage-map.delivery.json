@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "66b535e1-ce52-4ce0-85c1-5ad1a043ce73",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\AI\\spcrk\\.archify\\architecture-storage-map-20261213-1645\\candidate.json",
+  "output": "E:\\AI\\spcrk\\docs\\security-audit-2026-12\\diagrams\\04-storage-map.html",
+  "specification": {
+    "sha256": "f2fc8f1c2a2f8aed6317d27b63d6780c86b8e8cf5a5c893be4b4c24ba5868097",
+    "bytes": 4099
+  },
+  "artifact": {
+    "sha256": "827e042da567aff1f8b4b30680a94b1de3b6bc18dbcf242a3015a5077992f421",
+    "bytes": 769263
+  }
+}

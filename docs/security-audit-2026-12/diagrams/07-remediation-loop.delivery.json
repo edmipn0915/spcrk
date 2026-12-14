@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "bdc4e12a-678d-4ac7-a85a-e9bd4f87b90c",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\AI\\spcrk\\.archify\\architecture-remediation-loop-20261213-1645\\candidate.json",
+  "output": "E:\\AI\\spcrk\\docs\\security-audit-2026-12\\diagrams\\07-remediation-loop.html",
+  "specification": {
+    "sha256": "e3c2a5209f671c09432cdb0cb5d0d1ae310fc6af7de12b74ea8cf25c7b358a81",
+    "bytes": 4245
+  },
+  "artifact": {
+    "sha256": "57e3633262b0f5fa9bbc2bf3823c1995fd65252b6002d259149b38ab38fc2a03",
+    "bytes": 759617
+  }
+}

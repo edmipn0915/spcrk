@@ -72,9 +72,12 @@ fun ProviderSettingsScreen(
         configs = store.loadConfigs()
     }
 
-    Scaffold(
-        topBar = {
+    val selected = selectedProvider
+    if (selected == null) {
+        Scaffold(
+            topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.providersTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -166,7 +169,7 @@ fun ProviderSettingsScreen(
             providers = providers,
             onDismiss = { showAddPresetDialog = false },
             onAdd = { provider, models ->
-                val base = store.getModelsByProvider(provider).firstOrNull()?.baseUrl ?: ""
+                val base = (store.getModelsByProvider(provider).firstOrNull()?.baseUrl ?: "").ifBlank { com.spcrk.app.ai.ProviderCatalog.baseUrl(provider) }
                 val key = store.getModelsByProvider(provider).firstOrNull()?.apiKey ?: ""
                 store.addModelsForProvider(provider, base, key, models)
                 refresh()
@@ -185,10 +188,9 @@ fun ProviderSettingsScreen(
             }
         )
     }
-
-    selectedProvider?.let { provider ->
+    } else {
         ProviderDetailScreen(
-            provider = provider,
+            provider = selected,
             store = store,
             onBack = { selectedProvider = null },
             onChanged = { refresh() }
@@ -291,12 +293,13 @@ private fun ProviderDetailScreen(
     }
 
     val groupEnabled = models.firstOrNull()?.isEnabled ?: false
-    val baseUrl = models.firstOrNull()?.baseUrl ?: ""
+    val baseUrl = (models.firstOrNull()?.baseUrl ?: "").ifBlank { com.spcrk.app.ai.ProviderCatalog.baseUrl(provider) }
     val apiKey = models.firstOrNull()?.apiKey ?: ""
 
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(providerDisplayName(provider)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

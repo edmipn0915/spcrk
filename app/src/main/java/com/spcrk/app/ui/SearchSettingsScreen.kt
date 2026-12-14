@@ -77,6 +77,7 @@ fun SearchSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.searchTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {

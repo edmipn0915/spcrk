@@ -44,6 +44,14 @@ import com.spcrk.app.ui.McpManageScreen
 import com.spcrk.app.ui.SkillManageScreen
 import com.spcrk.app.ui.StatsScreen
 import com.spcrk.app.ui.OcrScreen
+import com.spcrk.app.ui.expiry.ExpiryScreen
+import com.spcrk.app.ui.media.MediaToolsScreen
+import com.spcrk.app.ui.convert.TextConvertScreen
+import com.spcrk.app.ui.transfer.LanTransferScreen
+import com.spcrk.app.ui.security.SecurityMonitorScreen
+import com.spcrk.app.ui.novel.BookDetailScreen
+import com.spcrk.app.ui.novel.BookshelfScreen
+import com.spcrk.app.ui.novel.ChapterEditorScreen
 import com.spcrk.app.ui.DocumentScreen
 import com.spcrk.app.ui.ScheduleScreen
 import com.spcrk.app.ui.VideoDownloadScreen
@@ -81,6 +89,14 @@ sealed class Screen(val route: String) {
     object SkillManage : Screen("skill_manage")
     object Stats : Screen("stats")
     object Ocr : Screen("ocr")
+    object Expiry : Screen("expiry")
+    object Novel : Screen("novel")
+    object BookDetail : Screen("book_detail")
+    object ChapterEdit : Screen("chapter_edit")
+    object MediaTools : Screen("media_tools")
+    object TextConvert : Screen("text_convert")
+    object LanTransfer : Screen("lan_transfer")
+    object SecurityMonitor : Screen("security_monitor")
     object Documents : Screen("documents")
     object Schedule : Screen("schedule")
     object SettingsMcp : Screen("settings/mcp")
@@ -120,10 +136,22 @@ fun bottomNavTabs(): List<BottomNavTab> {
 }
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    initialExpiryItemId: Long? = null,
+    onExpiryLinkConsumed: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    // 深連結（通知/桌面小工具）指向的保質期項目；載入後交給 ExpiryScreen 開啟明細
+    var expiryFocusId by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(initialExpiryItemId) {
+        val target = initialExpiryItemId ?: return@LaunchedEffect
+        expiryFocusId = target
+        navController.navigate(Screen.Expiry.route) { launchSingleTop = true }
+        onExpiryLinkConsumed()
+    }
 
     val tabs = bottomNavTabs()
     val showBottomBar = currentRoute in tabs.map { it.screen.route }
@@ -239,7 +267,92 @@ fun AppNavigation() {
                     onNavigateToHistory = { offset ->
                         lastClickOffset = offset
                         navController.navigate(Screen.History.route)
+                    },
+                    onNavigateToExpiry = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.Expiry.route)
+                    },
+                    onNavigateToNovel = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.Novel.route)
+                    },
+                    onNavigateToNotebook = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.Notes.route)
+                    },
+                    onNavigateToMediaTools = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.MediaTools.route)
+                    },
+                    onNavigateToTextConvert = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.TextConvert.route)
+                    },
+                    onNavigateToLanTransfer = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.LanTransfer.route)
+                    },
+                    onNavigateToSecurity = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.SecurityMonitor.route)
+                    },
+                    onNavigateToEncryptionBackup = { offset ->
+                        lastClickOffset = offset
+                        navController.navigate(Screen.SettingsData.route)
                     }
+                )
+            }
+            composable(Screen.SecurityMonitor.route) {
+                SecurityMonitorScreen(onBackClick = { navController.popBackStack() })
+            }
+            composable(Screen.LanTransfer.route) {
+                LanTransferScreen(onBackClick = { navController.popBackStack() })
+            }
+            composable(Screen.TextConvert.route) {
+                TextConvertScreen(onBackClick = { navController.popBackStack() })
+            }
+            composable(Screen.MediaTools.route) {
+                MediaToolsScreen(onBackClick = { navController.popBackStack() })
+            }
+            composable(Screen.Expiry.route) {
+                ExpiryScreen(
+                    onBackClick = { navController.popBackStack() },
+                    focusItemId = expiryFocusId,
+                    onFocusConsumed = { expiryFocusId = null }
+                )
+            }
+            composable(Screen.Novel.route) {
+                BookshelfScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onOpenBook = { bookId -> navController.navigate("${Screen.BookDetail.route}/$bookId") }
+                )
+            }
+            composable(
+                route = "${Screen.BookDetail.route}/{bookId}",
+                arguments = listOf(navArgument("bookId") { type = NavType.LongType })
+            ) { entry ->
+                val bookId = entry.arguments?.getLong("bookId") ?: 0L
+                BookDetailScreen(
+                    bookId = bookId,
+                    onBackClick = { navController.popBackStack() },
+                    onOpenChapter = { chapterId ->
+                        navController.navigate("${Screen.ChapterEdit.route}/$bookId/$chapterId")
+                    }
+                )
+            }
+            composable(
+                route = "${Screen.ChapterEdit.route}/{bookId}/{chapterId}",
+                arguments = listOf(
+                    navArgument("bookId") { type = NavType.LongType },
+                    navArgument("chapterId") { type = NavType.LongType }
+                )
+            ) { entry ->
+                val bookId = entry.arguments?.getLong("bookId") ?: 0L
+                val chapterId = entry.arguments?.getLong("chapterId") ?: 0L
+                ChapterEditorScreen(
+                    bookId = bookId,
+                    chapterId = chapterId,
+                    onBackClick = { navController.popBackStack() }
                 )
             }
             composable(Screen.AiChat.route) {

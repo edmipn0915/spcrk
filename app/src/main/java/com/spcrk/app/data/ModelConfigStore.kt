@@ -1,6 +1,7 @@
 package com.spcrk.app.data
 
 import android.content.Context
+import com.spcrk.app.crypto.KeystoreSecrets
 import com.spcrk.app.data.DefaultValues
 import com.spcrk.app.data.model.ModelConfig
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,6 +10,9 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class ModelConfigStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("model_config_prefs", Context.MODE_PRIVATE)
+
+    /** 供應商 apiKey 以 Keystore AES-256 加密後才落盤。 */
+    private val secrets = KeystoreSecrets(context.applicationContext)
 
     private val _configs = MutableStateFlow<List<ModelConfig>>(emptyList())
     val configs: StateFlow<List<ModelConfig>> = _configs.asStateFlow()
@@ -27,7 +31,8 @@ class ModelConfigStore(private val context: Context) {
             ModelConfigSerializer.configKeys(id).forEach { key -> editor.remove(key) }
         }
         editor.remove(ModelConfigSerializer.IDS_KEY)
-        ModelConfigSerializer.encode(modelConfigs).forEach { (key, value) ->
+        ModelConfigSerializer.encode(modelConfigs.map { it.copy(apiKey = secrets.encrypt(it.apiKey)) })
+            .forEach { (key, value) ->
             when (value) {
                 is String -> editor.putString(key, value)
                 is Int -> editor.putInt(key, value)
@@ -42,7 +47,9 @@ class ModelConfigStore(private val context: Context) {
     fun loadConfigs(): List<ModelConfig> {
         val prefsSnapshot = prefs.all
         val configs = ModelConfigSerializer.storedIds(prefsSnapshot).map { id ->
-            ModelConfigSerializer.decode(id, prefsSnapshot)
+            val stored = ModelConfigSerializer.decode(id, prefsSnapshot)
+            // 落盤是密文；記憶體中一律明文（舊明文值會原樣回傳，下次儲存即遷移）
+            stored.copy(apiKey = secrets.decrypt(stored.apiKey))
         }
         _defaultModelId.value = prefs.getString("default_model_id", "") ?: ""
         _translateModelId.value = prefs.getString("translate_model_id", "") ?: ""
@@ -148,5 +155,13 @@ class ModelConfigStore(private val context: Context) {
             if (it.provider == provider) it.copy(baseUrl = baseUrl, apiKey = apiKey) else it
         }
         saveConfigs(configs)
+    }
+
+    /** 清空所有模型配置（重置使用）。 */
+    fun wipe() {
+        prefs.edit().clear().commit()
+        _configs.value = emptyList()
+        _defaultModelId.value = ""
+        _translateModelId.value = ""
     }
 }

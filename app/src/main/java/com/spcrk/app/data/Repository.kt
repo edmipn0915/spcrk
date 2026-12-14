@@ -1,6 +1,7 @@
-﻿package com.spcrk.app.data
+package com.spcrk.app.data
 
 import android.content.Context
+import com.spcrk.app.domain.novel.BookStats
 import kotlinx.coroutines.flow.Flow
 
 class Repository(context: Context) {
@@ -15,6 +16,9 @@ class Repository(context: Context) {
     private val assistantDao = db.assistantDao()
     private val knowledgeDocumentDao = db.knowledgeDocumentDao()
     private val knowledgeCategoryDao = db.knowledgeCategoryDao()
+    private val expiryDao = db.expiryDao()
+    private val bookDao = db.bookDao()
+    private val chapterDao = db.chapterDao()
 
     fun getAllHistory(): Flow<List<DownloadHistory>> = historyDao.getAll()
     suspend fun addHistory(history: DownloadHistory) = historyDao.insert(history)
@@ -26,6 +30,34 @@ class Repository(context: Context) {
     suspend fun updateNote(note: Note) = noteDao.update(note)
     suspend fun deleteNote(note: Note) = noteDao.delete(note)
     suspend fun getNoteById(id: Long) = noteDao.getById(id)
+
+    // ---- 保質期 ----
+    fun getAllExpiryItems(): Flow<List<ExpiryItem>> = expiryDao.getAll()
+    suspend fun addExpiryItem(item: ExpiryItem) = expiryDao.insert(item)
+    suspend fun updateExpiryItem(item: ExpiryItem) = expiryDao.update(item)
+    suspend fun deleteExpiryItem(item: ExpiryItem) = expiryDao.delete(item)
+    suspend fun getExpiringBetween(fromEpochDay: Long, toEpochDay: Long) =
+        expiryDao.getExpiringBetween(fromEpochDay, toEpochDay)
+
+    // ---- 小說 ----
+    fun getAllBooks(): Flow<List<Book>> = bookDao.getAll()
+    suspend fun getBookById(id: Long) = bookDao.getById(id)
+    suspend fun addBook(book: Book) = bookDao.insert(book)
+    suspend fun updateBook(book: Book) = bookDao.update(book)
+    suspend fun deleteBook(book: Book) = bookDao.delete(book)
+
+    fun getChapters(bookId: Long): Flow<List<Chapter>> = chapterDao.getByBook(bookId)
+    suspend fun getChaptersOnce(bookId: Long) = chapterDao.getByBookOnce(bookId)
+    suspend fun getChapterById(id: Long) = chapterDao.getById(id)
+    suspend fun addChapter(chapter: Chapter) = chapterDao.insert(chapter)
+    suspend fun updateChapter(chapter: Chapter) = chapterDao.update(chapter)
+    suspend fun deleteChapter(chapter: Chapter) = chapterDao.delete(chapter)
+
+    suspend fun getBookStats(bookId: Long) = BookStats.fromQuery(
+        chapterCount = chapterDao.countFor(bookId),
+        totalChars = chapterDao.totalCharsFor(bookId),
+        averageChars = chapterDao.averageCharsFor(bookId)
+    )
 
     fun getConversation(convId: String): Flow<List<ChatMessage>> = chatDao.getConversation(convId)
     suspend fun addMessage(message: ChatMessage) = chatDao.insert(message)
@@ -84,4 +116,71 @@ class Repository(context: Context) {
     suspend fun deleteCategory(category: KnowledgeCategory) = knowledgeCategoryDao.delete(category)
     suspend fun getCategoryById(id: Long) = knowledgeCategoryDao.getById(id)
     suspend fun clearCategories() = knowledgeCategoryDao.clearAll()
+
+    // ---- 一次性快照（備份用） ----
+
+    suspend fun snapshotHistory(): List<DownloadHistory> = historyDao.getAllOnce()
+    suspend fun snapshotNotes(): List<Note> = noteDao.getAllOnce()
+    suspend fun snapshotMessages(): List<ChatMessage> = chatDao.getAllOnce()
+    suspend fun snapshotMcpServers(): List<McpServer> = mcpServerDao.getAllOnce()
+    suspend fun snapshotSkills(): List<Skill> = skillDao.getAllOnce()
+    suspend fun snapshotScheduledTasks(): List<ScheduledTask> = scheduledTaskDao.getAllOnce()
+    suspend fun snapshotUsageRecords(): List<UsageRecord> = usageRecordDao.getAllOnce()
+    suspend fun snapshotAssistants(): List<Assistant> = assistantDao.getAllOnce()
+    suspend fun snapshotKnowledgeDocuments(): List<KnowledgeDocument> = knowledgeDocumentDao.getAllOnce()
+    suspend fun snapshotCategories(): List<KnowledgeCategory> = knowledgeCategoryDao.getAllOnce()
+    suspend fun snapshotExpiryItems(): List<ExpiryItem> = expiryDao.getAllOnce()
+    suspend fun snapshotBooks(): List<Book> = bookDao.getAllOnce()
+    suspend fun snapshotChapters(): List<Chapter> = chapterDao.getAllOnce()
+
+    // ---- 清空（還原前 / 重置） ----
+
+    suspend fun wipeAllData() {
+        historyDao.clearAll()
+        noteDao.clearAll()
+        chatDao.clearAll()
+        mcpServerDao.clearAll()
+        skillDao.clearAll()
+        scheduledTaskDao.clearAll()
+        usageRecordDao.clearAll()
+        assistantDao.clearAll()
+        knowledgeDocumentDao.clearAll()
+        knowledgeCategoryDao.clearAll()
+        expiryDao.clearAll()
+        chapterDao.clearAll()
+        bookDao.clearAll()
+    }
+
+    // ---- 重建（還原） ----
+
+    suspend fun restoreAll(
+        history: List<DownloadHistory>,
+        notes: List<Note>,
+        messages: List<ChatMessage>,
+        mcpServers: List<McpServer>,
+        skills: List<Skill>,
+        tasks: List<ScheduledTask>,
+        usageRecords: List<UsageRecord>,
+        assistants: List<Assistant>,
+        documents: List<KnowledgeDocument>,
+        categories: List<KnowledgeCategory>,
+        expiryItems: List<ExpiryItem> = emptyList(),
+        books: List<Book> = emptyList(),
+        chapters: List<Chapter> = emptyList()
+    ) {
+        history.forEach { historyDao.insert(it) }
+        notes.forEach { noteDao.insert(it) }
+        messages.forEach { chatDao.insert(it) }
+        mcpServers.forEach { mcpServerDao.insert(it) }
+        skills.forEach { skillDao.insert(it) }
+        tasks.forEach { scheduledTaskDao.insert(it) }
+        usageRecords.forEach { usageRecordDao.insert(it) }
+        assistants.forEach { assistantDao.insert(it) }
+        documents.forEach { knowledgeDocumentDao.insert(it) }
+        categories.forEach { knowledgeCategoryDao.insert(it) }
+        expiryItems.forEach { expiryDao.insert(it) }
+        // 順序很重要：先書、後章節（chapters.bookId 有外鍵）
+        books.forEach { bookDao.insert(it) }
+        chapters.forEach { chapterDao.insert(it) }
+    }
 }

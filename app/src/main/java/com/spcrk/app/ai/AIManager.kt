@@ -1,6 +1,7 @@
 package com.spcrk.app.ai
 
 import android.util.Log
+import com.spcrk.app.ai.engine.LlamaEngine
 import com.spcrk.app.data.model.ModelConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,12 @@ sealed class StreamEvent {
     data class Done(val promptTokens: Int = 0, val completionTokens: Int = 0) : StreamEvent()
 }
 
-class AIManager {
+class AIManager(private val llamaEngine: LlamaEngine) {
+
+    companion object {
+        const val LOCAL_PROVIDER = "local"
+    }
+
     private val client = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(120, TimeUnit.SECONDS)
@@ -37,7 +43,11 @@ class AIManager {
         enableSearch: Boolean = false,
         enableMcp: Boolean = false,
         tools: List<Map<String, Any>>? = null
-    ): Flow<StreamEvent> = flow {
+    ): Flow<StreamEvent> {
+        if (config.provider == LOCAL_PROVIDER) {
+            return llamaEngine.chatStream(config, messages)
+        }
+        return flow {
         val request = buildRequest(config, messages, tools)
 
         val response = client.newCall(request).execute()
@@ -81,6 +91,7 @@ class AIManager {
         }
         emit(StreamEvent.Done(promptTokens, completionTokens))
     }.flowOn(Dispatchers.IO)
+    }
 
     private fun buildRequest(
         config: ModelConfig,
