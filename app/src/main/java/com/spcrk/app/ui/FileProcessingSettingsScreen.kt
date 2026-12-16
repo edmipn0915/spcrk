@@ -6,23 +6,24 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.spcrk.app.getAppContainer
-import com.spcrk.app.data.SettingsStore
 import com.spcrk.app.ui.l10n.appStrings
 
+/**
+ * 文件處理設定。
+ *
+ * OCR 與 PDF 引擎在程式內沒有可切換的實作（也沒有任何消費者讀取引擎設定），
+ * 因此只保留唯讀說明：OCR 一律使用 ML Kit、PDF 一律使用 PDFBox。
+ * 「文件解析」的三個開關同樣沒有接入實際流程，已移除，僅留下說明。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileProcessingSettingsScreen(
     onBackClick: () -> Unit
 ) {
-    val settingsStore = getAppContainer(LocalContext.current).settingsStore
-    val ocrEngine by settingsStore.ocrEngineFlow.collectAsState(initial = "mlkit")
-    val pdfRenderer by settingsStore.pdfRendererFlow.collectAsState(initial = "pdfbox")
     val s = appStrings()
 
     Scaffold(
@@ -51,28 +52,14 @@ fun FileProcessingSettingsScreen(
             item {
                 SettingsSection(title = s.pdfProcessing, icon = Icons.Outlined.PictureAsPdf) {
                     Text(
-                        s.selectPdfEngine,
+                        "PDF 解析一律使用 PDFBox（Apache PdfBox）。MuPDF 與系統內建渲染器尚未實作，因此不提供引擎切換。",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        s.pdfBoxDesc,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    RadioOption(
-                        label = s.pdfBoxRecommended,
-                        description = s.pdfBoxDesc,
-                        selected = pdfRenderer == "pdfbox",
-                        onSelect = { settingsStore.setPdfRenderer("pdfbox") }
-                    )
-                    RadioOption(
-                        label = "MuPDF",
-                        description = s.mupdfDesc,
-                        selected = pdfRenderer == "mupdf",
-                        onSelect = { settingsStore.setPdfRenderer("mupdf") }
-                    )
-                    RadioOption(
-                        label = s.nativePdfRenderer,
-                        description = s.nativePdfDesc,
-                        selected = pdfRenderer == "native",
-                        onSelect = { settingsStore.setPdfRenderer("native") }
                     )
                 }
             }
@@ -80,51 +67,24 @@ fun FileProcessingSettingsScreen(
             item {
                 SettingsSection(title = s.ocrSettings, icon = Icons.Outlined.DocumentScanner) {
                     Text(
-                        s.selectOcrEngine,
+                        "OCR 一律使用 Google ML Kit。PaddleOCR 與 Tesseract 尚未實作，因此不提供引擎切換。",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        s.mlKitDesc,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    RadioOption(
-                        label = s.mlKitRecommended,
-                        description = s.mlKitDesc,
-                        selected = ocrEngine == "mlkit",
-                        onSelect = { settingsStore.setOcrEngine("mlkit") }
-                    )
-                    RadioOption(
-                        label = "PaddleOCR",
-                        description = s.paddleOcrDesc,
-                        selected = ocrEngine == "paddle",
-                        onSelect = { settingsStore.setOcrEngine("paddle") }
-                    )
-                    RadioOption(
-                        label = "Tesseract",
-                        description = s.tesseractDesc,
-                        selected = ocrEngine == "tesseract",
-                        onSelect = { settingsStore.setOcrEngine("tesseract") }
                     )
                 }
             }
 
             item {
                 SettingsSection(title = s.documentParsing, icon = Icons.Outlined.Description) {
-                    SwitchSettingRow(
-                        title = s.autoChunking,
-                        description = s.autoChunkingDesc,
-                        checked = true,
-                        onCheckedChange = { }
-                    )
-                    SwitchSettingRow(
-                        title = s.extractImages,
-                        description = s.extractImagesDesc,
-                        checked = true,
-                        onCheckedChange = { }
-                    )
-                    SwitchSettingRow(
-                        title = s.preserveFormat,
-                        description = s.preserveFormatDesc,
-                        checked = false,
-                        onCheckedChange = { }
+                    Text(
+                        "文件解析由內建流程固定處理，沒有可調整的選項。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
             }
@@ -165,62 +125,5 @@ fun FileProcessingSettingsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun RadioOption(
-    label: String,
-    description: String,
-    selected: Boolean,
-    onSelect: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(
-            selected = selected,
-            onClick = onSelect
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Column {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SwitchSettingRow(
-    title: String,
-    description: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
     }
 }

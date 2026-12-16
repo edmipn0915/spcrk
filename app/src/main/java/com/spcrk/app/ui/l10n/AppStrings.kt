@@ -169,23 +169,17 @@ interface AppStrings {
     val autoBackupDesc: String
     val backupPath: String
     val backupPathSet: String
-    val backupComingSoon: String
     val backupNow: String
     val webDavStorage: String
     val username: String
     val password: String
-    val webDavComingSoon: String
     val testConnection: String
     val importExport: String
-    val importComingSoon: String
     val importData: String
-    val exportComingSoon: String
     val exportData: String
     val noteSync: String
-    val noteSyncComingSoon: String
     val dataReset: String
     val resetDataWarning: String
-    val dataResetComingSoon: String
     val resetAllData: String
     val selectBackupFolder: String
     val restoreData: String
@@ -705,23 +699,17 @@ object AppStringsCatalog {
         override val autoBackupDesc = "定期自动备份应用数据"
         override val backupPath = "备份路径"
         override val backupPathSet = "已选择备份文件夹"
-        override val backupComingSoon = "备份功能即将推出"
         override val backupNow = "立即备份"
         override val webDavStorage = "云存储 (WebDAV)"
         override val username = "用户名"
         override val password = "密码"
-        override val webDavComingSoon = "WebDAV 功能即将推出"
         override val testConnection = "测试连接"
         override val importExport = "数据导入导出"
-        override val importComingSoon = "导入功能即将推出"
         override val importData = "导入"
-        override val exportComingSoon = "导出功能即将推出"
         override val exportData = "导出"
         override val noteSync = "笔记同步"
-        override val noteSyncComingSoon = "笔记同步功能即将推出"
         override val dataReset = "数据重置"
         override val resetDataWarning = "清除所有应用数据，操作不可恢复"
-        override val dataResetComingSoon = "数据重置功能即将推出"
         override val resetAllData = "重置所有数据"
         override val selectBackupFolder = "选择备份文件夹"
         override val restoreData = "还原"
@@ -1210,23 +1198,17 @@ object AppStringsCatalog {
         override val autoBackupDesc = "定期自動備份應用程式資料"
         override val backupPath = "備份路徑"
         override val backupPathSet = "已選擇備份資料夾"
-        override val backupComingSoon = "備份功能即將推出"
         override val backupNow = "立即備份"
         override val webDavStorage = "雲端儲存 (WebDAV)"
         override val username = "使用者名稱"
         override val password = "密碼"
-        override val webDavComingSoon = "WebDAV 功能即將推出"
         override val testConnection = "測試連線"
         override val importExport = "資料匯入匯出"
-        override val importComingSoon = "匯入功能即將推出"
         override val importData = "匯入"
-        override val exportComingSoon = "匯出功能即將推出"
         override val exportData = "匯出"
         override val noteSync = "筆記同步"
-        override val noteSyncComingSoon = "筆記同步功能即將推出"
         override val dataReset = "資料重設"
         override val resetDataWarning = "清除所有應用程式資料，此操作無法復原"
-        override val dataResetComingSoon = "資料重設功能即將推出"
         override val resetAllData = "重設所有資料"
         override val selectBackupFolder = "選擇備份資料夾"
         override val restoreData = "還原"
@@ -1715,23 +1697,17 @@ object AppStringsCatalog {
         override val autoBackupDesc = "Regularly back up app data automatically"
         override val backupPath = "Backup Path"
         override val backupPathSet = "Backup folder selected"
-        override val backupComingSoon = "Backup feature is coming soon"
         override val backupNow = "Back Up Now"
         override val webDavStorage = "Cloud Storage (WebDAV)"
         override val username = "Username"
         override val password = "Password"
-        override val webDavComingSoon = "WebDAV feature is coming soon"
         override val testConnection = "Test Connection"
         override val importExport = "Data Import / Export"
-        override val importComingSoon = "Import feature is coming soon"
         override val importData = "Import"
-        override val exportComingSoon = "Export feature is coming soon"
         override val exportData = "Export"
         override val noteSync = "Note Sync"
-        override val noteSyncComingSoon = "Note sync feature is coming soon"
         override val dataReset = "Data Reset"
         override val resetDataWarning = "Clears all app data. This action cannot be undone."
-        override val dataResetComingSoon = "Data reset feature is coming soon"
         override val resetAllData = "Reset All Data"
         override val selectBackupFolder = "Select backup folder"
         override val restoreData = "Restore"
@@ -2221,23 +2197,17 @@ object AppStringsCatalog {
         override val autoBackupDesc = "アプリデータを定期的に自動バックアップ"
         override val backupPath = "バックアップ先パス"
         override val backupPathSet = "バックアップフォルダを選択しました"
-        override val backupComingSoon = "バックアップ機能は近日公開予定"
         override val backupNow = "今すぐバックアップ"
         override val webDavStorage = "クラウドストレージ (WebDAV)"
         override val username = "ユーザー名"
         override val password = "パスワード"
-        override val webDavComingSoon = "WebDAV 機能は近日公開予定"
         override val testConnection = "接続テスト"
         override val importExport = "データのインポート・エクスポート"
-        override val importComingSoon = "インポート機能は近日公開予定"
         override val importData = "インポート"
-        override val exportComingSoon = "エクスポート機能は近日公開予定"
         override val exportData = "エクスポート"
         override val noteSync = "ノート同期"
-        override val noteSyncComingSoon = "ノート同期機能は近日公開予定"
         override val dataReset = "データリセット"
         override val resetDataWarning = "すべてのアプリデータを削除します。この操作は元に戻せません"
-        override val dataResetComingSoon = "データリセット機能は近日公開予定"
         override val resetAllData = "すべてのデータをリセット"
         override val selectBackupFolder = "バックアップフォルダを選択"
         override val restoreData = "復元"

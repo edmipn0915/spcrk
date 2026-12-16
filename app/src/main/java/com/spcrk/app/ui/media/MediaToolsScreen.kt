@@ -1,5 +1,6 @@
 package com.spcrk.app.ui.media
 
+import android.Manifest
 import android.app.Application
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,10 +44,21 @@ fun MediaToolsScreen(
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { viewModel.compressImage(it) }
     }
+    // API 26–28 儲存到公共目錄需要 WRITE_EXTERNAL_STORAGE：按下儲存時才請求，授權後自動重試。
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            viewModel.saveLast()
+        } else {
+            viewModel.reportSavePermissionDenied()
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text("媒體工具") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) { Icon(Icons.Default.ArrowBack, contentDescription = "返回") }
@@ -73,13 +85,13 @@ fun MediaToolsScreen(
             item {
                 ToolCard(
                     title = "影片 → GIF",
-                    description = "擷取前段影片製成 GIF；照片類內容會有輕微色階。",
+                    description = "擷取前段影片製成 GIF，會依影片方向自動轉正；照片類內容會有輕微色階。",
                     buttonLabel = "選擇影片",
                     enabled = !state.busy,
                     onClick = { gifPicker.launch("video/*") }
                 ) {
                     OptionRow(
-                        label = "寬度",
+                        label = "長邊上限",
                         options = listOf(240, 360, 480, 640),
                         selected = state.gifWidth,
                         suffix = "px",
@@ -121,7 +133,8 @@ fun MediaToolsScreen(
             item {
                 ToolCard(
                     title = "圖片壓縮",
-                    description = "縮到指定長邊並以 JPEG 重編碼；不保留 EXIF（旋轉資訊會遺失）。",
+                    description = "縮到指定長邊重新編碼，會依 EXIF Orientation 自動轉正（其餘 EXIF 中繼資料不保留）；" +
+                        "JPEG 透明背景填白，可選 JPEG 或 PNG。",
                     buttonLabel = "選擇圖片",
                     enabled = !state.busy,
                     onClick = { imagePicker.launch("image/*") }
@@ -136,7 +149,7 @@ fun MediaToolsScreen(
                     )
                     OptionRow(
                         label = "JPEG 品質",
-                        options = listOf(60, 75, 85, 95),
+                        options = listOf(60, 75, 80, 85, 95),
                         selected = state.imageQuality,
                         suffix = "",
                         enabled = !state.busy && state.imageFormat == "jpg",
@@ -189,7 +202,13 @@ fun MediaToolsScreen(
                                     Text("分享")
                                 }
                                 OutlinedButton(
-                                    onClick = viewModel::saveLast,
+                                    onClick = {
+                                        if (viewModel.needsLegacyStoragePermission()) {
+                                            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                        } else {
+                                            viewModel.saveLast()
+                                        }
+                                    },
                                     enabled = state.outputPath != null && !state.saving
                                 ) { Text(if (state.saving) "儲存中…" else "儲存到裝置") }
                                 TextButton(onClick = viewModel::clear) { Text("清除") }

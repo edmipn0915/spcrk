@@ -44,6 +44,14 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id")
     suspend fun getById(id: Long): Note?
 
+    /** 筆記本（標題 = 筆記）的單一目標：固定取 id 最小的一筆，與 UI／儲存端一致。 */
+    @Query("SELECT * FROM notes WHERE title = :title ORDER BY id ASC LIMIT 1")
+    fun observeNotebook(title: String): Flow<Note?>
+
+    /** 筆記本的單一快照（與 [observeNotebook] 同一個查詢條件）。 */
+    @Query("SELECT * FROM notes WHERE title = :title ORDER BY id ASC LIMIT 1")
+    suspend fun getNotebookOnce(title: String): Note?
+
     @Query("DELETE FROM notes")
     suspend fun clearAll()
 }

@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import com.spcrk.app.ui.l10n.appStrings
-import com.spcrk.app.ui.theme.techRipple
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +44,7 @@ fun AboutSettingsScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.aboutTitle) },
                 navigationIcon = {
-                    IconButton(onClick = {},
-modifier = Modifier.techRipple(onClick = onBackClick)) {
+                    IconButton(onClick = onBackClick) {
                         Icon(Icons.Default.ArrowBack, contentDescription = s.back)
                     }
                 },
@@ -152,7 +150,8 @@ modifier = Modifier.techRipple(onClick = onBackClick)) {
                         InfoRow(s.databaseLabel, "Room Database")
                         InfoRow(s.networkLibraryLabel, "Ktor / OkHttp")
                         InfoRow(s.minSdkLabel, "Android 8.0 (API 26)")
-                        InfoRow(s.targetSdkLabel, "Android 14 (API 34)")
+                        // 直接讀取安裝包的 targetSdkVersion，避免硬編碼與實際 build.gradle 不一致。
+                        InfoRow(s.targetSdkLabel, "API ${context.applicationInfo.targetSdkVersion}")
                     }
                 }
             }
@@ -174,25 +173,11 @@ modifier = Modifier.techRipple(onClick = onBackClick)) {
                         Spacer(modifier = Modifier.height(12.dp))
                         OutlinedButton(
                             onClick = { checkForUpdate(context, scope, snackbarHostState, s, packageInfo, checkingUpdate) { checkingUpdate = it } },
-                            modifier = Modifier.fillMaxWidth().techRipple(onClick = {})
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(Icons.Outlined.SystemUpdate, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(s.checkUpdate)
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(onClick = {},
-modifier = Modifier.fillMaxWidth().techRipple(onClick = { })) {
-                            Icon(Icons.Outlined.BugReport, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(s.exportDiagnostics)
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(onClick = {},
-modifier = Modifier.fillMaxWidth().techRipple(onClick = { })) {
-                            Icon(Icons.Outlined.Feedback, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(s.feedback)
                         }
                     }
                 }

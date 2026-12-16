@@ -51,6 +51,9 @@ class LanTransferService(private val context: Context) {
     /**
      * 啟動接收器；**可重試連線**：配對碼打錯、對方中途取消都不會讓接收器退出，
      * 只有在成功收到檔案、逾時或使用者停止時才結束。
+     *
+     * ServerSocket 在呼叫端執行緒**同步綁定**：連接埠被占用等綁定錯誤會立刻以例外丟出，
+     * 不會出現「回呼先跑、handle 還沒指派」的競爭。
      */
     fun startServer(
         scope: CoroutineScope,
@@ -61,43 +64,59 @@ class LanTransferService(private val context: Context) {
         onFile: (IncomingFile) -> Unit,
         onError: (String) -> Unit
     ): ServerHandle {
+        val server = ServerSocket()
+        try {
+            server.reuseAddress = true
+            server.bind(InetSocketAddress(port))
+            // accept 的逾時只決定「多常回來檢查一次總期限」，不是整體逾時
+            server.soTimeout = ACCEPT_POLL_MS
+        } catch (t: Throwable) {
+            runCatching { server.close() }
+            throw IllegalStateException("無法啟動接收器：${friendlyError(t)}", t)
+        }
+
         val handle = ServerHandle(port)
+        handle.socket = server
         handle.job = scope.launch(Dispatchers.IO) {
             var lastError: String? = null
             try {
-                ServerSocket().use { server ->
-                    server.reuseAddress = true
-                    server.bind(InetSocketAddress(port))
-                    // accept 的逾時只決定「多常回來檢查一次總期限」，不是整體逾時
-                    server.soTimeout = ACCEPT_POLL_MS
-                    handle.socket = server
-                    onStatus("等待對方連線（${timeoutMs / 60_000} 分鐘內可重試）…")
-                    val deadline = System.currentTimeMillis() + timeoutMs
-                    while (System.currentTimeMillis() < deadline && isActive) {
-                        val client = try {
-                            server.accept()
-                        } catch (timeout: java.net.SocketTimeoutException) {
-                            continue
-                        }
+                onStatus("等待對方連線（${timeoutMs / 60_000} 分鐘內可重試）…")
+                val deadline = System.currentTimeMillis() + timeoutMs
+                while (System.currentTimeMillis() < deadline && isActive) {
+                    val client = try {
+                        server.accept()
+                    } catch (timeout: java.net.SocketTimeoutException) {
+                        continue
+                    }
+                    // 追蹤目前連線中的 client：stop() 會一併關閉它，讓阻塞的讀取立刻解除。
+                    if (!isActive || !handle.attachClient(client)) {
+                        runCatching { client.close() }
+                        break
+                    }
+                    try {
                         client.use { socket ->
-                            socket.soTimeout = 30_000
+                            socket.soTimeout = CLIENT_READ_TIMEOUT_MS
                             try {
                                 val result = handleConnection(socket, code, onStatus)
                                 if (result != null) {
-                                    onFile(result)
+                                    if (isActive) onFile(result)
                                     return@launch
                                 }
                                 // PING：已回 PONG，繼續等真正的檔案
                             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                 throw cancelled
                             } catch (t: Throwable) {
+                                // 停止時被關閉的 socket 會丟出 SocketException；不要當成傳輸錯誤。
+                                if (!isActive) throw kotlinx.coroutines.CancellationException("已停止")
                                 lastError = friendlyError(t)
                                 onStatus("這次連線沒完成：${lastError}；仍在等待…")
                             }
                         }
+                    } finally {
+                        handle.detachClient(client)
                     }
-                    onError(lastError ?: "等待逾時，沒有完成任何傳輸")
                 }
+                if (isActive) onError(lastError ?: "等待逾時，沒有完成任何傳輸")
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 onStatus("已停止")
             } catch (t: Throwable) {
@@ -131,13 +150,56 @@ class LanTransferService(private val context: Context) {
     class ServerHandle(val port: Int) {
         internal var job: Job? = null
         internal var socket: ServerSocket? = null
+        private var client: Socket? = null
+        private var stopped = false
+
+        /** 停止接收器：關閉監聽中的 ServerSocket 與目前連線中的 client socket，並取消接收迴圈。 */
         fun stop() {
-            runCatching { socket?.close() }
+            val listener: ServerSocket?
+            val activeClient: Socket?
+            synchronized(this) {
+                stopped = true
+                listener = socket
+                socket = null
+                activeClient = client
+                client = null
+            }
+            runCatching { listener?.close() }
+            runCatching { activeClient?.close() }
             job?.cancel()
         }
+
+        /**
+         * 記錄目前處理中的 client socket，讓 [stop] 可以一併關閉它。
+         * 若已停止則回傳 false（呼叫端必須立刻關閉該 socket）。
+         */
+        internal fun attachClient(socket: Socket): Boolean = synchronized(this) {
+            if (stopped) {
+                false
+            } else {
+                client = socket
+                true
+            }
+        }
+
+        /** 連線處理完畢後清除追蹤（只清除仍是同一個 socket 的追蹤）。 */
+        internal fun detachClient(socket: Socket) {
+            synchronized(this) {
+                if (client === socket) client = null
+            }
+        }
+
         internal fun closeQuietly() {
-            runCatching { socket?.close() }
-            socket = null
+            val listener: ServerSocket?
+            val activeClient: Socket?
+            synchronized(this) {
+                listener = socket
+                socket = null
+                activeClient = client
+                client = null
+            }
+            runCatching { listener?.close() }
+            runCatching { activeClient?.close() }
         }
     }
 
@@ -351,9 +413,11 @@ class LanTransferService(private val context: Context) {
         private const val TRANSFERS_DIR = "transfers"
         private const val MAX_FILE_BYTES = 4L * 1024 * 1024 * 1024
         private const val ACCEPT_POLL_MS = 20_000
+        private const val CLIENT_READ_TIMEOUT_MS = 30_000
 
         /** 把常見的網路例外翻成使用者看得懂的中文（含「配對碼不符」）。 */
         fun friendlyError(t: Throwable): String = when (t) {
+            is java.net.BindException -> "連接埠已被其他程式使用，請換一個連接埠再試"
             is java.net.ConnectException -> "連線被拒絕：IP/連接埠不對，或對方還沒按「開始接收」"
             is java.net.SocketTimeoutException -> "連線逾時：兩支手機可能不在同一 Wi-Fi，或 IP 不對"
             is java.net.UnknownHostException -> "找不到這個 IP"

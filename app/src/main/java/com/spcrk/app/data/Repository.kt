@@ -1,6 +1,7 @@
 package com.spcrk.app.data
 
 import android.content.Context
+import com.spcrk.app.domain.note.NotePager
 import com.spcrk.app.domain.novel.BookStats
 import kotlinx.coroutines.flow.Flow
 
@@ -30,6 +31,10 @@ class Repository(context: Context) {
     suspend fun updateNote(note: Note) = noteDao.update(note)
     suspend fun deleteNote(note: Note) = noteDao.delete(note)
     suspend fun getNoteById(id: Long) = noteDao.getById(id)
+
+    /** 筆記本的單一目標（標題 = 「筆記」、id 最小者）；UI 與儲存端都必須走這兩個入口。 */
+    fun observeNotebook(): Flow<Note?> = noteDao.observeNotebook(NotePager.NOTEBOOK_TITLE)
+    suspend fun snapshotNotebook(): Note? = noteDao.getNotebookOnce(NotePager.NOTEBOOK_TITLE)
 
     // ---- 保質期 ----
     fun getAllExpiryItems(): Flow<List<ExpiryItem>> = expiryDao.getAll()

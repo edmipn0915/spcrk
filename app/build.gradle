@@ -176,11 +176,22 @@ dependencies {
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3'
 }
 
-// Chaquopy：嵌入 Python（含 32/64 位），buildPython 指向本机 Python 3.11
+// Chaquopy：嵌入 Python（含 32/64 位）。buildPython 解析順序：
+//   1. local.properties 的 chaquopy.python（已 gitignore，不進版控）
+//   2. 環境變數 CHAQUOPY_PYTHON
+//   3. 既有本機路徑 fallback（舊開發機）
+def chaquopyPython = localProps.getProperty('chaquopy.python')?.trim()
+if (!chaquopyPython) {
+    chaquopyPython = System.getenv('CHAQUOPY_PYTHON')?.trim()
+}
+if (!chaquopyPython) {
+    chaquopyPython = 'C:/Users/TPP/AppData/Roaming/uv/python/cpython-3.11-windows-x86_64-none/python.exe'
+}
+
 chaquopy {
     defaultConfig {
         version = "3.11"
-        buildPython("C:/Users/TPP/AppData/Roaming/uv/python/cpython-3.11-windows-x86_64-none/python.exe")
+        buildPython(chaquopyPython)
     }
 }
 

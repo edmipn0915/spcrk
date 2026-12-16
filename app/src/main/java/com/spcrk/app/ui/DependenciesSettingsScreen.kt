@@ -4,28 +4,26 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.spcrk.app.ui.theme.techRipple
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.spcrk.app.getAppContainer
 import com.spcrk.app.ui.l10n.appStrings
 
+/**
+ * 外部環境依賴設定。
+ *
+ * Python / Node.js / Ollama / LM Studio 的整合目前**尚未實作**（設定值沒有任何消費者），
+ * 因此不提供可編輯欄位、連線測試或模型拉取按鈕，只列出項目並標示「尚未支援」，
+ * 避免介面承諾不存在的功能。App 的內建功能不需要這些外部環境。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DependenciesSettingsScreen(
     onBackClick: () -> Unit
 ) {
-    val settingsStore = getAppContainer(LocalContext.current).settingsStore
     val s = appStrings()
-
-    val pythonPath by settingsStore.pythonPathFlow.collectAsState(initial = "")
-    val nodePath by settingsStore.nodePathFlow.collectAsState(initial = "")
-    val ollamaUrl by settingsStore.ollamaUrlFlow.collectAsState(initial = "http://localhost:11434")
 
     Scaffold(
         topBar = {
@@ -33,8 +31,7 @@ fun DependenciesSettingsScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.dependenciesTitle) },
                 navigationIcon = {
-                    IconButton(onClick = {},
-modifier = Modifier.techRipple(onClick = onBackClick)) {
+                    IconButton(onClick = onBackClick) {
                         Icon(Icons.Default.ArrowBack, contentDescription = s.back)
                     }
                 },
@@ -52,164 +49,53 @@ modifier = Modifier.techRipple(onClick = onBackClick)) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                DependencyCard(
-                    title = s.pythonEnvironment,
-                    description = s.pythonEnvironmentDesc,
-                    icon = Icons.Outlined.Code,
-                    status = if (pythonPath.isNotEmpty()) s.configured else s.notConfigured
-                ) {
-                    OutlinedTextField(
-                        value = pythonPath,
-                        onValueChange = { settingsStore.setPythonPath(it) },
-                        label = { Text(s.pythonPath) },
-                        placeholder = { Text("/usr/bin/python3") },
-                        modifier = Modifier.fillMaxWidth()
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     )
-                }
-            }
-
-            item {
-                DependencyCard(
-                    title = s.nodeJsEnvironment,
-                    description = s.nodeJsEnvironmentDesc,
-                    icon = Icons.Outlined.Javascript,
-                    status = if (nodePath.isNotEmpty()) s.configured else s.notConfigured
                 ) {
-                    OutlinedTextField(
-                        value = nodePath,
-                        onValueChange = { settingsStore.setNodePath(it) },
-                        label = { Text(s.nodeJsPath) },
-                        placeholder = { Text("/usr/bin/node") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            item {
-                DependencyCard(
-                    title = s.ollamaLocalModel,
-                    description = s.ollamaLocalModelDesc,
-                    icon = Icons.Outlined.Computer,
-                    status = if (ollamaUrl.isNotEmpty()) s.configured else s.notConfigured
-                ) {
-                    OutlinedTextField(
-                        value = ollamaUrl,
-                        onValueChange = { settingsStore.setOllamaUrl(it) },
-                        label = { Text(s.ollamaUrl) },
-                        placeholder = { Text("http://localhost:11434") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        OutlinedButton(onClick = {},
-modifier = Modifier.techRipple(onClick = { })) {
-                            Text(s.testConnection)
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        OutlinedButton(onClick = {},
-modifier = Modifier.techRipple(onClick = { })) {
-                            Text(s.pullModel)
-                        }
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "外部環境依賴",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "以下整合尚未實作：無法在 App 內設定路徑、測試連線或拉取模型。" +
+                                "App 的內建功能（OCR、PDF 解析、本地模型等）不需要它們。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        UnsupportedDependencyRow(s.pythonEnvironment)
+                        UnsupportedDependencyRow(s.nodeJsEnvironment)
+                        UnsupportedDependencyRow(s.ollamaLocalModel)
+                        UnsupportedDependencyRow(s.lmStudio)
                     }
                 }
             }
-
-            item {
-                DependencyCard(
-                    title = s.lmStudio,
-                    description = s.lmStudioDesc,
-                    icon = Icons.Outlined.Memory,
-                    status = s.notConfigured
-                ) {
-                    OutlinedTextField(
-                        value = "",
-                        onValueChange = { },
-                        label = { Text(s.lmStudioUrl) },
-                        placeholder = { Text("http://localhost:1234") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            item {
-                DependencyCard(
-                    title = s.environmentCheck,
-                    description = s.environmentCheckDesc,
-                    icon = Icons.Outlined.CheckCircle,
-                    status = ""
-                ) {
-                    EnvironmentCheckRow("Python", pythonPath.isNotEmpty())
-                    EnvironmentCheckRow("Node.js", nodePath.isNotEmpty())
-                    EnvironmentCheckRow("Ollama", ollamaUrl.isNotEmpty())
-                    EnvironmentCheckRow("Git", false)
-                }
-            }
         }
     }
 }
 
 @Composable
-private fun DependencyCard(
-    title: String,
-    description: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    status: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                }
-                if (status.isNotEmpty()) {
-                    AssistChip(
-                        onClick = { },
-                        label = { Text(status) }
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            content()
-        }
-    }
-}
-
-@Composable
-private fun EnvironmentCheckRow(name: String, isOk: Boolean) {
+private fun UnsupportedDependencyRow(name: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = if (isOk) Icons.Outlined.CheckCircle else Icons.Outlined.Cancel,
-            contentDescription = null,
-            tint = if (isOk) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(20.dp)
+        Text(
+            text = name,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(name, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = "尚未支援",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

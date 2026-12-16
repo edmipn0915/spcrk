@@ -36,13 +36,19 @@ class NotebookViewModel(application: Application) : AndroidViewModel(application
     private val repository = getAppContainer(application).repository
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    /** 畫面與 JVM 模擬器共用的操作邏輯；儲存由 Room 實作。 */
+    /**
+     * 畫面與 JVM 模擬器共用的操作邏輯；儲存由 Room 實作。
+     *
+     * 儲存端與 UI 必須是同一個「筆記本」目標：一律透過 `Repository.snapshotNotebook()`
+     * （標題 = 筆記、id 最小者），不再用 `snapshotNotes().firstOrNull()`（那是另一種排序，
+     * 可能指到不同筆記）。
+     */
     private val engine = NotebookEngine(
         storage = object : NotebookStorage {
-            override suspend fun loadContent(): String? = repository.snapshotNotes().firstOrNull()?.content
+            override suspend fun loadContent(): String? = repository.snapshotNotebook()?.content
 
             override suspend fun saveContent(content: String, timestamp: Long) {
-                val existing = repository.snapshotNotes().firstOrNull()
+                val existing = repository.snapshotNotebook()
                 if (existing == null) {
                     repository.addNote(
                         Note(
@@ -60,7 +66,7 @@ class NotebookViewModel(application: Application) : AndroidViewModel(application
             }
 
             override suspend fun clear() {
-                repository.snapshotNotes().firstOrNull()?.let { repository.deleteNote(it) }
+                repository.snapshotNotebook()?.let { repository.deleteNote(it) }
             }
         }
     )
@@ -70,16 +76,24 @@ class NotebookViewModel(application: Application) : AndroidViewModel(application
 
     init {
         viewModelScope.launch {
-            runCatching { mergeLegacyNotesOnce() }
+            // 舊筆記合併要與引擎操作互斥；合併完成後才開始觀察同一個筆記本目標。
+            runCatching { engine.exclusive { mergeLegacyNotesOnce() } }
                 .onFailure { error -> _uiState.update { it.copy(error = error.message, loading = false) } }
-            repository.getAllNotes().collect { notes ->
-                val pages = NotePager.pages(notes.firstOrNull()?.content ?: "")
+            repository.observeNotebook().collect { note ->
+                val pages = NotePager.pages(note?.content ?: "")
                     .mapIndexed { index, content -> NotebookPage(index + 1, content) }
                 _uiState.update { it.copy(pages = pages, loading = false) }
             }
         }
     }
 
+    /**
+     * 舊版多筆筆記合併（只在第一次開啟時做一次）。
+     *
+     * 呼叫端必須已在 [NotebookEngine.exclusive] 內，避免與新增/編輯/刪除頁面交錯。
+     * 合併時保留 id 最小的一筆作為存活者，標題改為 [NotePager.NOTEBOOK_TITLE]，
+     * 其餘舊筆記內容都變成頁面後刪除。
+     */
     private suspend fun mergeLegacyNotesOnce() {
         if (prefs.getBoolean(KEY_MERGED, false)) return
         val notes = repository.snapshotNotes()
@@ -119,9 +133,14 @@ class NotebookViewModel(application: Application) : AndroidViewModel(application
     /** 刪除某一頁；刪到沒有頁面時整本筆記刪除，UI 會回到空狀態。 */
     fun deletePage(pageNumber: Int) = runEngine { engine.deletePage(pageNumber) }
 
-    private fun runEngine(block: suspend () -> Unit) {
+    private fun runEngine(block: suspend () -> Boolean) {
         viewModelScope.launch {
-            runCatching { block() }.onFailure { error -> _uiState.update { it.copy(error = error.message) } }
+            runCatching { block() }
+                .onSuccess { changed ->
+                    // 操作成功（內容真的變更）→ 清掉先前殘留的錯誤訊息
+                    if (changed) _uiState.update { it.copy(error = null) }
+                }
+                .onFailure { error -> _uiState.update { it.copy(error = error.message) } }
         }
     }
 

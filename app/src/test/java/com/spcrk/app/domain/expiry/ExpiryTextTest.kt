@@ -59,10 +59,38 @@ class ExpiryTextTest {
         )
         val entries = ExpiryText.widgetEntries(rows, today, limit = 3)
         assertEquals(3, entries.size)
-        assertEquals(listOf("洗衣機", "冷氣", "電視"), entries.map { it.name })
-        assertEquals("🧺", entries[0].emoji)
-        assertEquals("已過期 2 天", entries[0].countdown)
-        assertEquals("剩 1 天", entries[1].countdown)
+        // 已過期的洗衣機（05-30）被排除，只留即將到期的項目，最近的在最前
+        assertEquals(listOf("冷氣", "電視", "冰箱"), entries.map { it.name })
+        assertEquals("❄️", entries[0].emoji)
+        assertEquals("剩 1 天", entries[0].countdown)
+        assertEquals("剩 4 天", entries[1].countdown)
+        assertEquals("剩 10 天", entries[2].countdown)
+        assertTrue(entries.none { it.countdown.startsWith("已過期") })
+    }
+
+    @Test
+    fun `widget entries exclude expired items but keep today and future`() {
+        val rows = listOf(
+            ExpiryText.RowData(1, "過期冰箱", day("2026-05-31"), null, "fridge"),
+            ExpiryText.RowData(2, "過期電視", day("2026-01-01"), null, "tv"),
+            ExpiryText.RowData(3, "今天到期", today, null, "other")
+        )
+        val entries = ExpiryText.widgetEntries(rows, today, limit = 3)
+        assertEquals(listOf("今天到期"), entries.map { it.name })
+        assertEquals("今天到期", entries[0].countdown)
+    }
+
+    @Test
+    fun `widget with only expired items yields empty entries and empty text`() {
+        val rows = listOf(
+            ExpiryText.RowData(1, "過期冰箱", day("2026-05-30"), null, "fridge"),
+            ExpiryText.RowData(2, "過期電視", day("2026-05-01"), null, "tv")
+        )
+        assertTrue(ExpiryText.widgetEntries(rows, today, limit = 3).isEmpty())
+        assertEquals("目前沒有即將到期的項目", ExpiryText.widgetEmptyText(rows.size))
+        assertEquals("還沒有項目，點一下新增", ExpiryText.widgetEmptyText(0))
+        // 有可顯示項目時頁尾仍用原本的統計文案
+        assertEquals("共 2 件 · 點擊查看", ExpiryText.widgetFooter(2))
     }
 
     @Test

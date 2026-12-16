@@ -31,7 +31,28 @@ object NotePager {
     const val MAX_PAGES = 10_000
 
     private val MARKER = Regex("""^--- 第 (\d+) 頁 · (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) ---$""", RegexOption.MULTILINE)
+    /**
+     * 頁面內容中「看起來像頁碼標記」的行（含已經被轉義、前面帶一或多個 `\` 的行）。
+     * 輸出時在行首加一個 `\`，解析時再脫掉一層，內容就能原樣保留且不會被誤切成新頁。
+     */
+    private val ESCAPABLE_MARKER_LINE = Regex(
+        """^\\*--- 第 \d+ 頁 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} ---$""",
+        RegexOption.MULTILINE
+    )
+    /** 解析頁面內容時要脫殼的行：前面帶一或多個 `\` 的標記行。 */
+    private val ESCAPED_MARKER_LINE = Regex(
+        """^\\+--- 第 \d+ 頁 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} ---$""",
+        RegexOption.MULTILINE
+    )
     private val TIMESTAMP_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+    /** 輸出頁面內容前：把像頁碼標記的行轉義（行首加 `\`）。 */
+    private fun escapeMarkerLines(body: String): String =
+        ESCAPABLE_MARKER_LINE.replace(body) { match -> "\\" + match.value }
+
+    /** 解析頁面內容後：把轉義過的標記行還原（脫掉一層 `\`）。 */
+    private fun unescapeMarkerLines(body: String): String =
+        ESCAPED_MARKER_LINE.replace(body) { match -> match.value.substring(1) }
 
     /** 解析後的頁面：`number`/`timestamp` 為 null 代表舊版沒有標記的前綴頁。 */
     private data class Block(val number: Int?, val timestamp: String?, val body: String)
@@ -49,6 +70,9 @@ object NotePager {
      *  - 空白 → 0 頁；
      *  - 無任何標記且非空 → 1 個 legacy 頁；
      *  - 有標記：第一個標記之前的非空文字視為 legacy 第 1 頁，之後每個標記一頁。
+     *
+     * 標記區塊的內容會先脫殼（[unescapeMarkerLines]），所以頁面內容裡原本像標記的行
+     * 不會被誤認為新頁；legacy 原文（無標記 / 前綴）沒有經過轉義，原樣保留。
      */
     private fun blocks(content: String): List<Block> {
         if (content.isBlank()) return emptyList()
@@ -63,16 +87,19 @@ object NotePager {
             result += Block(
                 number = match.groupValues[1].toIntOrNull(),
                 timestamp = match.groupValues[2],
-                body = content.substring(start, end).trim()
+                body = unescapeMarkerLines(content.substring(start, end)).trim()
             )
         }
         return result
     }
 
-    /** 重新輸出成標準標記格式（頁碼 1..N；沒有時間戳的 legacy 頁使用 [fallbackTimestamp]）。 */
+    /**
+     * 重新輸出成標準標記格式（頁碼 1..N；沒有時間戳的 legacy 頁使用 [fallbackTimestamp]）。
+     * 頁面內容中像標記的行會先轉義（[escapeMarkerLines]）。
+     */
     private fun render(blocks: List<Block>, fallbackTimestamp: String): String =
         blocks.mapIndexed { index, block ->
-            "--- 第 ${index + 1} 頁 · ${block.timestamp ?: fallbackTimestamp} ---\n\n${block.body}"
+            "--- 第 ${index + 1} 頁 · ${block.timestamp ?: fallbackTimestamp} ---\n\n${escapeMarkerLines(block.body)}"
         }.joinToString("\n\n")
 
     /**
@@ -114,10 +141,12 @@ object NotePager {
         val base = ensureMarked(content, legacyTimestamp, zone)
         val nextPage = pageCount(base) + 1
         val marker = pageMarker(nextPage, timestamp, zone)
+        // 新頁內容也套用與 render 相同的轉義，確保像標記的行不會被拆成新頁。
+        val escapedPage = escapeMarkerLines(page)
         return if (base.isBlank()) {
-            "$marker\n\n$page"
+            "$marker\n\n$escapedPage"
         } else {
-            "${base.trimEnd()}\n\n$marker\n\n$page"
+            "${base.trimEnd()}\n\n$marker\n\n$escapedPage"
         }
     }
 

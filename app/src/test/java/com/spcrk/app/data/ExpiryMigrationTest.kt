@@ -1,10 +1,13 @@
 package com.spcrk.app.data
 
+import androidx.sqlite.db.SupportSQLiteDatabase
 import java.lang.reflect.Modifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
 
 /**
  * 遷移與實體一致性檢查。
@@ -16,6 +19,28 @@ import org.junit.Test
 class ExpiryMigrationTest {
 
     private val sql: String = ExpirySchema.CREATE_TABLE_SQL
+    private val v6Sql: String = ExpirySchema.CREATE_TABLE_SQL_V6
+
+    /** v7/v8 才新增的三個欄位。 */
+    private val v8Columns = setOf("purchaseEpochDay", "warrantyMonths", "category")
+
+    private fun entityProperties(): Set<String> =
+        ExpiryItem::class.java.declaredFields
+            .filter { field -> !field.isSynthetic && !Modifier.isStatic(field.modifiers) }
+            .map { it.name }
+            .toSet()
+
+    private fun sqlColumns(sqlText: String): Set<String> =
+        Regex("`(\\w+)`\\s+(?:TEXT|INTEGER)")
+            .findAll(sqlText)
+            .map { it.groupValues[1] }
+            .toSet()
+
+    private fun alterColumns(): Set<String> =
+        Regex("ADD COLUMN `(\\w+)`")
+            .findAll(ExpirySchema.ALTER_SQL.joinToString("\n"))
+            .map { it.groupValues[1] }
+            .toSet()
 
     @Test
     fun `migration creates the expiry table`() {
@@ -25,17 +50,31 @@ class ExpiryMigrationTest {
 
     @Test
     fun `migration columns match entity properties`() {
-        val entityProperties = ExpiryItem::class.java.declaredFields
-            .filter { field -> !field.isSynthetic && !Modifier.isStatic(field.modifiers) }
-            .map { it.name }
-            .toSet()
+        assertEquals(entityProperties(), sqlColumns(sql))
+    }
 
-        val sqlColumns = Regex("`(\\w+)`\\s+(?:TEXT|INTEGER)")
-            .findAll(sql)
-            .map { it.groupValues[1] }
-            .toSet()
+    @Test
+    fun `v6 table has exactly the entity fields minus the three new ones`() {
+        assertTrue(v6Sql.contains("CREATE TABLE IF NOT EXISTS `${ExpirySchema.TABLE_NAME}`"))
+        assertEquals(entityProperties() - v8Columns, sqlColumns(v6Sql))
+        v8Columns.forEach { column ->
+            assertFalse("v6 must not contain v8 column $column", v6Sql.contains("`$column`"))
+        }
+    }
 
-        assertEquals(entityProperties, sqlColumns)
+    @Test
+    fun `v6 table plus alters covers the current entity`() {
+        assertEquals(v8Columns, alterColumns())
+        assertEquals(entityProperties(), sqlColumns(v6Sql) + alterColumns())
+        // 目前（v8）的完整建表 SQL 仍與實體一致
+        assertEquals(entityProperties(), sqlColumns(sql))
+    }
+
+    @Test
+    fun `migration 5 to 6 creates the frozen v6 schema`() {
+        val db = mock(SupportSQLiteDatabase::class.java)
+        AppDatabase.MIGRATION_5_6.migrate(db)
+        verify(db).execSQL(ExpirySchema.CREATE_TABLE_SQL_V6)
     }
 
     @Test

@@ -166,7 +166,7 @@
   （筆記流程、舊筆記轉換、GIF loop/once、損壞最小碼長被拒、同步合併、排程）。
 - **不模擬的部分**：Android 的 Bitmap 實際解碼/編碼、Room/SQLite、權限、Compose 畫面渲染。
   這些仍需要裝置/模擬器，或未來加入 Robolectric（需新增測試依賴）才能覆蓋。
-- 測試總數：**403**（`OperationSimulationTest` 8、`OperationSimulatorCliTest` 1，其餘為既有測試；`NotePagerTest` 20）。
+- 測試總數（當時）：**403**（`OperationSimulationTest` 8、`OperationSimulatorCliTest` 1，其餘為既有測試；`NotePagerTest` 20）；修復回合後為 **476**。
 - 2026-12-16 追加（舊筆記相容性）：
   - 模擬器新增 `notes legacy <內容>`，可重現舊版「無頁面標記」筆記；`schedule` 無效 cron 只提示一次；
     `image` 非正尺寸改用預設值。
@@ -174,6 +174,42 @@
     `NotePager` 改用統一 parser（第一個標記前的文字視為 legacy 第 1 頁），新增 `ensureMarked`
     正規化；`appendPage` 追加前先正規化、`replacePage`/`deletePage` 一致處理混合格式；
     `NotebookViewModel.mergeLegacyNotesOnce` 對單則舊筆記就地 `ensureMarked`。
+
+## 修復回合 R1（2026-12-16，多子代理）
+
+- 調查：4 個唯讀子代理（資料完整性、LAN/WebDAV/同步、核心、UI/建置）盤點 40+ 項缺陷；
+  4 個實作子代理各自修改互斥檔案；獨立 verifier 子代理逐項審查（1–14 全部 PASS）；
+  Lead 依 verifier 回報補修 2 項 MEDIUM（還原時保留端點設定、要求核心備份表齊全）與 DST 低階問題。
+- 資料：`MIGRATION_5_6` 改用凍結的 v6 DDL（修正 v5→v8 `duplicate column name` 崩潰）；
+  備份還原先做完整驗證（核心表齊全、id 唯一、必填/範圍/章節外鍵），並保留 app_settings 與
+  model_config_prefs 的秘密值與端點設定；wipe+restore 包在 Room `withTransaction`；
+  還原後重置筆記合併旗標並重掛工作。
+- 筆記：UI 與引擎統一以 `title = 筆記` 的單一資料列為筆記本（`observeNotebook`/`snapshotNotebook`）；
+  `NotebookEngine` 加 Mutex（併發 append 不丟頁）；頁面內容若含有頁面標記樣式的文字會轉義、解析還原。
+- LAN/同步：`ServerHandle` 停止時關閉 listener+已連線 socket、session token 過濾過期回呼；
+  `WebTransferServer` onStarted/onStopped 讓 VM 正確重置網頁分享狀態；接收埠改成可逐字輸入的草稿；
+  IP 在 ON_RESUME/啟動前刷新；NFC 寫入 30 秒逾時/切頁自動解除；WebDAV 有帳密時強制 HTTPS、
+  測連線只接受 207/DAV、下載 64 MiB 上限、密碼欄遮罩、PBKDF2 在 IO 執行、還原走 10 秒倒數+reload+WorkResync；
+  筆記同步改為 pull→merge→apply→upload（只同步筆記本）、JSON 嚴格解析、遠端重複標題正則化去重。
+- 核心：小工具排除已過期項目且所有路徑都刷新；通知改為「設定+系統+API33 權限」閘門且未授權不記當天已通知；
+  PendingIntent 改用 data URI（避免與小工具 requestCode 碰撞）；深連結消費後清除 intent extra 且只在
+  `savedInstanceState == null` 讀取；cron 保證 next>from（DST 回撥用較晚偏移）、`a/n`、5 年視界含 2/29、
+  新增 CUSTOM cron UI 與驗證；`CLEAN_CACHE` 只清白名單快取；`WorkResync` 在還原/清空/啟動時重新掛上
+  排程、保質期提醒與小工具刷新（不動下載相關 work）。
+- 媒體/UI/建置：GIF 依 `METADATA_KEY_VIDEO_ROTATION` 旋轉每幀（含 getScaledFrameAtTime 失敗 fallback、
+  純函式 `GifPlan.frameGeometry`）；`ImageScaling` 加 24MP 解碼預算；API 26–28 儲存前重新請求
+  WRITE_EXTERNAL_STORAGE；輸出檔名加毫秒避免同秒覆蓋；4 個設定頁返回鍵修好；themes.xml 改深色防冷啟動白閃；
+  About targetSdk 改為實際值並移除死按鈕；Appearance 死主題 radio 移除；Search 筆記結果改開筆記本、
+  移除舊 `note_edit` 路由；移除 ComingSoon 死字串；無效的檔案處理/依賴設定改為唯讀說明；
+  9 個畫面的 TopAppBar 補 `windowInsets = WindowInsets(0)`；`buildPython` 改讀
+  local.properties `chaquopy.python` → `CHAQUOPY_PYTHON` → 舊路徑 fallback。
+- 驗證：**476 個單元測試全數通過**（新增 73）、`:app:assembleDebug` 成功、`gradlew simulate` 通過；
+  `downloader/**` 未修改、無新依賴。
+- 尚待真機驗收：v5/v6/v7→v8 實際 SQLite 遷移、MediaStore 儲存、直式影片 GIF 方向、API 33 通知權限、
+  WebDAV 實際伺服器、深色冷啟動、Compose inset。
+- R2（未在本輪）：真正自動備份 worker（或移除開關）、未使用路由清理、Search chat/history 選取、
+  WebDAV 遠端列表、Web server 並發、NoteSync 衝突副本/tombstone、l10n 全面化、About 診斷匯出、
+  release signing/versionCode、Robolectric/Compose UI 測試。
 
 ## 後續強化候選（非阻擋，未排程）
 
@@ -189,7 +225,7 @@
 九項需求已全部落地，且**全部可從主頁進入**：影片下載、歷史、保質期、小說、筆記、媒體工具、
 文本轉換、局域網傳輸、安全監控、加密備份（設定 → 資料）。
 
-- 全部 403 個單元測試通過；`:app:assembleDebug` 成功。
+- 全部 476 個單元測試通過；`:app:assembleDebug` 成功。
 - `NOTICE.md` Appendix B 逐階段登記；九項功能**沒有新增任何第三方依賴**。
 - 已知限制統一記在各階段下方與 `NOTICE.md`：
   - 未做真機手動驗收（無裝置）。

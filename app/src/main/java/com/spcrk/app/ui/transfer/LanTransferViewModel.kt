@@ -8,8 +8,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.spcrk.app.media.MediaConverter
 import com.spcrk.app.transfer.LanAddress
+import com.spcrk.app.transfer.LanPort
 import com.spcrk.app.transfer.LanProtocol
 import com.spcrk.app.transfer.LanTransferService
+import com.spcrk.app.transfer.SessionGate
 import com.spcrk.app.transfer.WebTransferProtocol
 import com.spcrk.app.transfer.WebTransferServer
 import java.io.File
@@ -47,6 +49,15 @@ class LanTransferViewModel(application: Application) : AndroidViewModel(applicat
     private var handle: LanTransferService.ServerHandle? = null
     private var webServer: WebTransferServer? = null
 
+    /** 接收工作階段的代號閘門：舊工作階段的回呼一律忽略。 */
+    private val gate = SessionGate()
+    private val sessionLock = Any()
+    private var handleToken: Long = 0L
+
+    /** 網頁分享工作階段的代號閘門與鎖（回呼來自 IO 執行緒）。 */
+    private val webGate = SessionGate()
+    private val webLock = Any()
+
     private val _uiState = MutableStateFlow(
         run {
             val addresses = service.localAddresses()
@@ -55,37 +66,108 @@ class LanTransferViewModel(application: Application) : AndroidViewModel(applicat
     )
     val uiState: StateFlow<LanUiState> = _uiState.asStateFlow()
 
+    /** 重新掃描本機區域網 IPv4（Wi-Fi 可能剛連上/切換），並回傳最新清單。 */
+    fun refreshAddresses(): List<LanAddress> {
+        val addresses = service.localAddresses()
+        _uiState.update {
+            it.copy(localIps = addresses.map { address -> address.ip }, addresses = addresses)
+        }
+        return addresses
+    }
+
     fun startServer() {
-        if (handle != null) return
+        refreshAddresses()
+        val snapshot = _uiState.value
+        val alreadyRunning = synchronized(sessionLock) { handle != null }
+        if (alreadyRunning) return
+        if (!LanPort.isValid(snapshot.port)) {
+            _uiState.update { it.copy(error = LanPort.INVALID_MESSAGE) }
+            return
+        }
+
+        val token = gate.begin()
+        synchronized(sessionLock) { handleToken = token }
         _uiState.update {
             it.copy(serverRunning = true, status = "啟動中…", error = null, receivedName = null, receivedPath = null)
         }
-        handle = service.startServer(
-            scope = viewModelScope,
-            code = _uiState.value.code,
-            port = _uiState.value.port,
-            onStatus = { message -> _uiState.update { it.copy(status = message) } },
-            onFile = { incoming ->
-                _uiState.update {
-                    it.copy(
-                        serverRunning = false,
-                        status = "已收到檔案",
-                        receivedName = incoming.name,
-                        receivedPath = incoming.file.absolutePath
-                    )
+
+        val started = try {
+            service.startServer(
+                scope = viewModelScope,
+                code = snapshot.code,
+                port = snapshot.port,
+                onStatus = { message ->
+                    synchronized(sessionLock) {
+                        if (gate.isActive(token)) _uiState.update { it.copy(status = message) }
+                    }
+                },
+                onFile = { incoming ->
+                    synchronized(sessionLock) {
+                        if (gate.isActive(token)) {
+                            _uiState.update {
+                                it.copy(
+                                    serverRunning = false,
+                                    status = "已收到檔案",
+                                    receivedName = incoming.name,
+                                    receivedPath = incoming.file.absolutePath
+                                )
+                            }
+                            endSessionLocked(token)
+                        }
+                    }
+                },
+                onError = { message ->
+                    synchronized(sessionLock) {
+                        if (gate.isActive(token)) {
+                            _uiState.update { it.copy(serverRunning = false, error = message) }
+                            endSessionLocked(token)
+                        }
+                    }
                 }
-                handle = null
-            },
-            onError = { message ->
-                _uiState.update { it.copy(serverRunning = false, error = message) }
-                handle = null
+            )
+        } catch (t: Throwable) {
+            // 同步綁定失敗（例如連接埠被占用）：沒有背景工作階段，直接回報錯誤。
+            synchronized(sessionLock) {
+                if (gate.isActive(token)) {
+                    _uiState.update { it.copy(serverRunning = false, error = t.message ?: "無法啟動接收器") }
+                    endSessionLocked(token)
+                }
             }
-        )
+            null
+        }
+
+        if (started != null) {
+            val keep = synchronized(sessionLock) {
+                if (gate.isActive(token) && handleToken == token) {
+                    handle = started
+                    true
+                } else {
+                    false
+                }
+            }
+            // 工作階段在 handle 指派前就結束了：停止它，避免留下過期的 handle。
+            if (!keep) started.stop()
+        }
+    }
+
+    /** 必須在持有 [sessionLock] 時呼叫：只清除仍屬於這個 token 的 handle。 */
+    private fun endSessionLocked(token: Long) {
+        if (handleToken == token) {
+            handleToken = 0L
+            handle = null
+        }
+        gate.invalidate()
     }
 
     fun stopServer() {
-        handle?.stop()
-        handle = null
+        val current: LanTransferService.ServerHandle?
+        synchronized(sessionLock) {
+            gate.invalidate()
+            handleToken = 0L
+            current = handle
+            handle = null
+        }
+        current?.stop()
         _uiState.update { it.copy(serverRunning = false, status = "已停止") }
     }
 
@@ -98,49 +180,88 @@ class LanTransferViewModel(application: Application) : AndroidViewModel(applicat
     fun setPort(port: Int) {
         val state = _uiState.value
         if (state.serverRunning || state.webRunning) return
-        if (port !in 1024..65535) return
+        if (!LanPort.isValid(port)) return
         _uiState.update { it.copy(port = port) }
     }
 
     // ---- 網頁下載（HTTPS + WebCrypto） ----
 
     fun startWebShare(uri: Uri) {
+        refreshAddresses()
         if (_uiState.value.webRunning) return
-        val host = service.localAddresses().firstOrNull()?.ip
+        val host = _uiState.value.addresses.firstOrNull()?.ip
         if (host == null) {
             _uiState.update { it.copy(webError = "找不到區域網 IP（請先連上 Wi-Fi）") }
             return
         }
         val url = "https://$host:${WebTransferProtocol.DEFAULT_PORT}/"
-        _uiState.update {
-            it.copy(
-                webRunning = true,
-                webUrl = url,
-                webFileName = displayName(uri),
-                webServed = 0L,
-                webTotal = 0L,
-                webError = null
+
+        synchronized(webLock) {
+            if (webServer != null || _uiState.value.webRunning) return
+            val token = webGate.begin()
+            // 在 onStarted 之前不宣告 webRunning/webUrl：伺服器真的開始監聽後才顯示。
+            _uiState.update {
+                it.copy(
+                    webRunning = false,
+                    webUrl = "",
+                    webFileName = displayName(uri),
+                    webServed = 0L,
+                    webTotal = 0L,
+                    webError = null
+                )
+            }
+            lateinit var server: WebTransferServer
+            server = WebTransferServer(
+                context = getApplication(),
+                source = uri,
+                code = _uiState.value.code,
+                scope = viewModelScope,
+                onStatus = { message ->
+                    synchronized(webLock) {
+                        if (webGate.isActive(token)) _uiState.update { it.copy(status = message) }
+                    }
+                },
+                onProgress = { served, total ->
+                    synchronized(webLock) {
+                        if (webGate.isActive(token)) _uiState.update { it.copy(webServed = served, webTotal = total) }
+                    }
+                },
+                onError = { message ->
+                    synchronized(webLock) {
+                        if (webGate.isActive(token)) _uiState.update { it.copy(webError = message) }
+                    }
+                },
+                onStarted = {
+                    synchronized(webLock) {
+                        if (webGate.isActive(token)) _uiState.update { it.copy(webRunning = true, webUrl = url) }
+                    }
+                },
+                onStopped = {
+                    synchronized(webLock) {
+                        if (webGate.isActive(token)) {
+                            if (webServer === server) webServer = null
+                            _uiState.update {
+                                it.copy(webRunning = false, webUrl = "", webServed = 0L, webTotal = 0L)
+                            }
+                        }
+                    }
+                }
             )
+            webServer = server
+            // start() 只會把工作丟到 IO 執行緒；回呼若要拿 webLock 會等這裡離開 synchronized。
+            server.start()
         }
-        val server = WebTransferServer(
-            context = getApplication(),
-            source = uri,
-            code = _uiState.value.code,
-            scope = viewModelScope,
-            onStatus = { message -> _uiState.update { it.copy(status = message) } },
-            onProgress = { served, total ->
-                _uiState.update { it.copy(webServed = served, webTotal = total) }
-            },
-            onError = { message -> _uiState.update { it.copy(webError = message) } }
-        )
-        webServer = server
-        server.start()
     }
 
     fun stopWebShare() {
-        webServer?.stop()
-        webServer = null
-        _uiState.update { it.copy(webRunning = false, webUrl = "", webServed = 0L, webTotal = 0L) }
+        val current: WebTransferServer?
+        synchronized(webLock) {
+            webGate.invalidate()
+            current = webServer
+            webServer = null
+            _uiState.update { it.copy(webRunning = false, webUrl = "", webServed = 0L, webTotal = 0L) }
+        }
+        current?.stop()
     }
 
     fun send(host: String, portText: String, codeText: String, uri: Uri) {
@@ -228,10 +349,22 @@ class LanTransferViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     override fun onCleared() {
-        handle?.stop()
-        handle = null
-        webServer?.stop()
-        webServer = null
+        val currentHandle: LanTransferService.ServerHandle?
+        synchronized(sessionLock) {
+            gate.invalidate()
+            handleToken = 0L
+            currentHandle = handle
+            handle = null
+        }
+        currentHandle?.stop()
+
+        val currentWeb: WebTransferServer?
+        synchronized(webLock) {
+            webGate.invalidate()
+            currentWeb = webServer
+            webServer = null
+        }
+        currentWeb?.stop()
         super.onCleared()
     }
 

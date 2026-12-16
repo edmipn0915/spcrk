@@ -183,6 +183,32 @@ class GifEncoderTest {
         assertEquals(8, bytes[descriptor + 10].toInt() and 0xFF)
     }
 
+    @Test
+    fun `rotated video geometry produces a portrait gif with swapped dimensions`() {
+        // 1920x1080 且旋轉 90 度：縮放依未旋轉尺寸得到 480x270，GIF 最終為 270x480。
+        val geometry = GifPlan.frameGeometry(1920, 1080, 90, 480)
+        assertEquals(480, geometry.scaledWidth)
+        assertEquals(270, geometry.scaledHeight)
+        val encoder = GifEncoder(geometry.outputWidth, geometry.outputHeight, 20)
+        encoder.addFrame(IntArray(geometry.outputWidth * geometry.outputHeight) { 0xFF112233.toInt() })
+        val decoded = GifReader.decode(encoder.toByteArray())
+        assertEquals(270, decoded.width)
+        assertEquals(480, decoded.height)
+        assertEquals(1, decoded.frames.size)
+        assertEquals(270 * 480, decoded.frames[0].size)
+    }
+
+    @Test
+    fun `rotation 180 geometry keeps the gif dimensions`() {
+        val geometry = GifPlan.frameGeometry(1920, 1080, 180, 480)
+        val encoder = GifEncoder(geometry.outputWidth, geometry.outputHeight, 20, loop = false)
+        encoder.addFrame(IntArray(geometry.outputWidth * geometry.outputHeight) { 0xFF445566.toInt() })
+        val decoded = GifReader.decode(encoder.toByteArray())
+        assertEquals(480, decoded.width)
+        assertEquals(270, decoded.height)
+        assertEquals(false, decoded.loop)
+    }
+
     private fun indexOf(bytes: ByteArray, pattern: ByteArray): Int {
         outer@ for (i in 0..bytes.size - pattern.size) {
             for (j in pattern.indices) {

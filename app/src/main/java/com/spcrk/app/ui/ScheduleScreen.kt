@@ -2,6 +2,8 @@ package com.spcrk.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.spcrk.app.data.ScheduledTask
+import com.spcrk.app.domain.schedule.CronSchedule
 import com.spcrk.app.domain.schedule.TaskAction
 import com.spcrk.app.ui.l10n.appStrings
 
@@ -53,61 +56,72 @@ fun ScheduleScreen(
             }
         }
     ) { padding ->
-        if (uiState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            // ViewModel 端的 cron 驗證錯誤（對話框本身會先擋；這裡是防禦性顯示）
+            uiState.error?.let { error ->
+                Text(
+                    text = error,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
-        } else if (uiState.tasks.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
+            if (uiState.isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Schedule,
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = s.noScheduledTasks,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = s.createTaskHint,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline
-                    )
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(uiState.tasks) { task ->
-                    TaskCard(
-                        task = task,
-                        nextRunTime = viewModel.getNextRunTime(task),
-                        onToggle = { viewModel.toggleTaskEnabled(task) },
-                        onRunNow = { viewModel.runNow(task) },
-                        onEdit = { viewModel.showEditDialog(task) },
-                        onDelete = { viewModel.deleteTask(task) }
-                    )
+            } else if (uiState.tasks.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = s.noScheduledTasks,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = s.createTaskHint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(uiState.tasks) { task ->
+                        TaskCard(
+                            task = task,
+                            nextRunTime = viewModel.getNextRunTime(task),
+                            onToggle = { viewModel.toggleTaskEnabled(task) },
+                            onRunNow = { viewModel.runNow(task) },
+                            onEdit = { viewModel.showEditDialog(task) },
+                            onDelete = { viewModel.deleteTask(task) }
+                        )
+                    }
                 }
             }
         }
@@ -278,12 +292,14 @@ private fun TaskDialog(
     var customCron by remember { mutableStateOf(task?.cronExpression ?: "0 9 * * *") }
     var action by remember { mutableStateOf(task?.action ?: TaskAction.NOTIFY.id) }
     var actionParams by remember { mutableStateOf(task?.actionParams ?: "") }
+    var showCronError by remember { mutableStateOf(false) }
 
     val cronExpression = if (selectedPreset == SchedulePreset.CUSTOM) {
-        customCron
+        customCron.trim()
     } else {
         viewModel.presetToCronExpression(selectedPreset)
     }
+    val cronValid = CronSchedule.isValid(cronExpression)
     val s = appStrings()
 
     AlertDialog(
@@ -293,6 +309,8 @@ private fun TaskDialog(
         },
         text = {
             Column(
+                // 預設 chip 變多（含自訂 Cron）後內容較高，小螢幕可捲動避免按鈕被擠出畫面
+                modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedTextField(
@@ -313,36 +331,69 @@ private fun TaskDialog(
                     PresetChip(
                         label = s.everyMinute,
                         isSelected = selectedPreset == SchedulePreset.EVERY_MINUTE,
-                        onClick = { selectedPreset = SchedulePreset.EVERY_MINUTE }
+                        onClick = {
+                            selectedPreset = SchedulePreset.EVERY_MINUTE
+                            showCronError = false
+                        }
                     )
                     PresetChip(
                         label = s.everyFiveMinutes,
                         isSelected = selectedPreset == SchedulePreset.EVERY_5_MINUTES,
-                        onClick = { selectedPreset = SchedulePreset.EVERY_5_MINUTES }
+                        onClick = {
+                            selectedPreset = SchedulePreset.EVERY_5_MINUTES
+                            showCronError = false
+                        }
                     )
                     PresetChip(
                         label = s.everyFifteenMinutes,
                         isSelected = selectedPreset == SchedulePreset.EVERY_15_MINUTES,
-                        onClick = { selectedPreset = SchedulePreset.EVERY_15_MINUTES }
+                        onClick = {
+                            selectedPreset = SchedulePreset.EVERY_15_MINUTES
+                            showCronError = false
+                        }
                     )
                     PresetChip(
                         label = s.everyHour,
                         isSelected = selectedPreset == SchedulePreset.EVERY_HOUR,
-                        onClick = { selectedPreset = SchedulePreset.EVERY_HOUR }
+                        onClick = {
+                            selectedPreset = SchedulePreset.EVERY_HOUR
+                            showCronError = false
+                        }
                     )
                     PresetChip(
                         label = s.everyDayPreset,
                         isSelected = selectedPreset == SchedulePreset.EVERY_DAILY,
-                        onClick = { selectedPreset = SchedulePreset.EVERY_DAILY }
+                        onClick = {
+                            selectedPreset = SchedulePreset.EVERY_DAILY
+                            showCronError = false
+                        }
+                    )
+                    // 自訂 cron：標籤重用既有字串 s.bgCustom（「自訂 / Custom / 自定义 / カスタム」），
+                    // 不新增 AppStrings key；選了才會顯示可編輯的 cron 欄位。
+                    PresetChip(
+                        label = s.bgCustom,
+                        isSelected = selectedPreset == SchedulePreset.CUSTOM,
+                        onClick = {
+                            if (selectedPreset != SchedulePreset.CUSTOM) {
+                                // 從 preset 切到自訂時，以目前生效的 cron 當起點
+                                customCron = cronExpression
+                            }
+                            selectedPreset = SchedulePreset.CUSTOM
+                            showCronError = false
+                        }
                     )
                 }
 
                 if (selectedPreset == SchedulePreset.CUSTOM) {
                     OutlinedTextField(
                         value = customCron,
-                        onValueChange = { customCron = it },
+                        onValueChange = {
+                            customCron = it
+                            showCronError = false
+                        },
                         label = { Text(s.cronExpressionLabel) },
                         singleLine = true,
+                        isError = showCronError && !cronValid,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -352,6 +403,14 @@ private fun TaskDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline
                 )
+
+                if (showCronError && !cronValid) {
+                    Text(
+                        text = ScheduleViewModel.INVALID_CRON_MESSAGE,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
 
                 Text(
                     text = "執行內容",
@@ -382,7 +441,12 @@ private fun TaskDialog(
             TextButton(
                 onClick = {
                     if (name.isNotBlank()) {
-                        onConfirm(name, cronExpression, action, actionParams)
+                        if (!cronValid) {
+                            // 留在對話框、顯示錯誤文字，不呼叫 onConfirm
+                            showCronError = true
+                        } else {
+                            onConfirm(name.trim(), cronExpression, action, actionParams)
+                        }
                     }
                 },
                 enabled = name.isNotBlank()
@@ -419,7 +483,7 @@ private fun PresetChip(
 }
 
 private fun parsePresetFromCron(cronExpression: String): SchedulePreset {
-    return when (cronExpression) {
+    return when (cronExpression.trim()) {
         "* * * * *" -> SchedulePreset.EVERY_MINUTE
         "*/5 * * * *" -> SchedulePreset.EVERY_5_MINUTES
         "*/15 * * * *" -> SchedulePreset.EVERY_15_MINUTES

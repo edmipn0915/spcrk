@@ -21,6 +21,7 @@ import com.spcrk.app.data.SettingsStore
 import com.spcrk.app.ui.l10n.LocalAppStrings
 import com.spcrk.app.ui.navigation.AppNavigation
 import com.spcrk.app.ui.theme.VideoDownloaderTheme
+import com.spcrk.app.worker.WorkResync
 
 class MainActivity : ComponentActivity() {
 
@@ -35,9 +36,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        pendingExpiryItemId = intent.expiryItemId()
+        // 只在真正新建 Activity 時讀取 deep link；轉屏/重建（savedInstanceState != null）沿用已消費狀態，
+        // 不因 intent 仍帶著 extra 而重新打開編輯器。
+        pendingExpiryItemId = if (savedInstanceState == null) intent.expiryItemId() else null
 
         SettingsStore.initInstance(applicationContext)
+        // 啟動時在背景重掛排程任務、保質期提醒與小工具刷新（冪等、不阻塞 UI）
+        WorkResync.onAppStart(applicationContext)
         checkAndRequestPermissions()
 
         setContent {
@@ -77,7 +82,11 @@ class MainActivity : ComponentActivity() {
                         ) {
                             AppNavigation(
                                 initialExpiryItemId = pendingExpiryItemId,
-                                onExpiryLinkConsumed = { pendingExpiryItemId = null }
+                                onExpiryLinkConsumed = {
+                                    pendingExpiryItemId = null
+                                    // 把 deep link extra 從當前 intent 移除，避免轉屏/重建後再次開啟同一項目
+                                    clearExpiryExtraFromIntent()
+                                }
                             )
                         }
                     }
@@ -90,6 +99,14 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         pendingExpiryItemId = intent.expiryItemId()
+    }
+
+    private fun clearExpiryExtraFromIntent() {
+        val current = intent
+        if (current.hasExtra(EXTRA_EXPIRY_ITEM_ID)) {
+            current.removeExtra(EXTRA_EXPIRY_ITEM_ID)
+            setIntent(current)
+        }
     }
 
     private fun Intent.expiryItemId(): Long? =

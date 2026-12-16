@@ -4,11 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import com.spcrk.app.ui.theme.techRipple
@@ -49,8 +47,7 @@ fun AppearanceSettingsScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.appearanceTitle) },
                 navigationIcon = {
-                    IconButton(onClick = {},
-modifier = Modifier.techRipple(onClick = onBackClick)) {
+                    IconButton(onClick = onBackClick) {
                         Icon(Icons.Default.ArrowBack, contentDescription = s.back)
                     }
                 },
@@ -81,18 +78,28 @@ modifier = Modifier.techRipple(onClick = onBackClick)) {
                     )
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        // 白色/淺色主題已移除：固定深色，不提供切換
-                        ThemeModeOption(
-                            label = s.darkTheme,
-                            selected = true,
-                            onClick = { }
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            "淺色主題已移除，介面固定使用深色。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        // 主題固定深色：不提供淺色/跟隨系統選項，也不放沒有作用的可點擊控制項。
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(s.darkTheme, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    "介面固定使用深色主題，不提供淺色或跟隨系統選項。",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -255,28 +262,6 @@ modifier = Modifier.techRipple(onClick = onBackClick)) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ThemeModeOption(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .techRipple(onClick = { onClick() })
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(
-            selected = selected,
-            onClick = onClick
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

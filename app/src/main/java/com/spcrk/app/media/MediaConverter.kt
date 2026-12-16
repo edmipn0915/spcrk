@@ -22,10 +22,10 @@ import java.nio.ByteBuffer
  * 能力與限制：
  *  - 影片 → 音訊：**只支援把 AAC 音軌 remux 成 M4A**。Android 沒有系統 MP3 編碼器，
  *    其他音軌（Opus/Vorbis/AC3…）會回 [UnsupportedAudioException] 並提示使用者。
- *  - 影片 → GIF：固定 fps 抽幀 + 縮圖 + 內建 GIF89a 編碼器（[GifEncoder]），
- *    長度上限與尺寸可調；照片類內容會有色階（3-3-2 色盤）。
- *  - 圖片壓縮：兩段式縮放 + JPEG 重編碼；**不保留 EXIF**（旋轉資訊會遺失，
- *    需要的話得引入 androidx.exifinterface）。
+ *  - 影片 → GIF：固定 fps 抽幀 + 縮圖 + 依影片旋轉中繼資料轉正 + 內建 GIF89a 編碼器
+ *    （[GifEncoder]），長度上限與尺寸可調；照片類內容會有色階（3-3-2 色盤）。
+ *  - 圖片壓縮：兩段式縮放 + JPEG/PNG 重編碼；會依 EXIF Orientation 自動轉正
+ *    （使用平台 ExifInterface，其餘 EXIF 中繼資料不保留）。
  */
 object MediaConverter {
 
@@ -114,7 +114,13 @@ object MediaConverter {
         return output.length()
     }
 
-    /** 影片 → GIF。回傳輸出檔大小。逐幀編碼（不保留全部影格），記憶體用量與影片長度無關。 */
+    /**
+     * 影片 → GIF。回傳輸出檔大小。逐幀編碼（不保留全部影格），記憶體用量與影片長度無關。
+     *
+     * 方向處理：縮放尺寸先依「未旋轉」的原始寬高計算，解碼後再依
+     * METADATA_KEY_VIDEO_ROTATION（0/90/180/270）把每幀旋轉；GIF 檔頭尺寸是最終（旋轉後）尺寸。
+     * API 27+ 優先使用 getScaledFrameAtTime，若回傳 null 則退回 getFrameAtTime 再自行縮放。
+     */
     fun videoToGif(
         context: Context,
         input: Uri,
@@ -140,20 +146,12 @@ object MediaConverter {
                 .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
             val rotation = retriever
                 .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
-            val (orientedW, orientedH) = if (rotation % 180 == 90) {
-                metaHeight to metaWidth
-            } else {
-                metaWidth to metaHeight
-            }
-            val target = if (orientedW > 0 && orientedH > 0) {
-                ImageScaling.fitSize(orientedW, orientedH, maxWidth)
-            } else {
-                null
-            }
+            // 縮放尺寸依未旋轉的 RAW 寬高計算；輸出尺寸是旋轉後的寬高。
+            val geometry = GifPlan.frameGeometry(metaWidth, metaHeight, rotation, maxWidth)
 
-            var width = target?.first ?: 0
-            var height = target?.second ?: 0
-            var encoder: GifEncoder? = if (width > 0 && height > 0) {
+            var width = geometry.outputWidth
+            var height = geometry.outputHeight
+            var encoder: GifEncoder? = if (geometry.isUsable) {
                 GifEncoder(width, height, GifPlan.delayCentiseconds(fps), loop = loop)
             } else {
                 null
@@ -163,36 +161,35 @@ object MediaConverter {
             var added = 0
 
             for ((index, timeUs) in times.withIndex()) {
-                val frame = if (target != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
-                    retriever.getScaledFrameAtTime(
-                        timeUs,
-                        MediaMetadataRetriever.OPTION_CLOSEST,
-                        target.first,
-                        target.second
-                    )
+                val decoded: Bitmap? = if (geometry.isUsable) {
+                    scaledFrame(retriever, timeUs, geometry.scaledWidth, geometry.scaledHeight)
                 } else {
                     retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
                 }
-                if (frame != null) {
-                    var scaled: Bitmap = frame
-                    if (encoder == null) {
-                        if (target != null) {
-                            width = target.first
-                            height = target.second
-                        } else {
-                            width = frame.width.coerceAtLeast(1)
-                            height = frame.height.coerceAtLeast(1)
+                if (decoded != null) {
+                    var frame: Bitmap = decoded
+                    if (geometry.isRotated) {
+                        val rotated = rotateFrame(frame, geometry.rotationDegrees)
+                        if (rotated !== frame) {
+                            frame.recycle()
+                            frame = rotated
                         }
-                        if (frame.width != width || frame.height != height) {
-                            scaled = Bitmap.createScaledBitmap(frame, width, height, true)
-                        }
-                        encoder = GifEncoder(width, height, GifPlan.delayCentiseconds(fps), loop = loop)
-                    } else if (scaled.width != width || scaled.height != height) {
-                        scaled = Bitmap.createScaledBitmap(frame, width, height, true)
                     }
-                    encoder.addFrame(pixelsOf(scaled))
+                    if (encoder == null) {
+                        // metadata 無效時：用第一幀（已轉正）的尺寸建立編碼器。
+                        width = frame.width.coerceAtLeast(1)
+                        height = frame.height.coerceAtLeast(1)
+                        encoder = GifEncoder(width, height, GifPlan.delayCentiseconds(fps), loop = loop)
+                    }
+                    if (frame.width != width || frame.height != height) {
+                        val resized = Bitmap.createScaledBitmap(frame, width, height, true)
+                        if (resized !== frame) {
+                            frame.recycle()
+                            frame = resized
+                        }
+                    }
+                    encoder.addFrame(pixelsOf(frame))
                     added++
-                    if (scaled !== frame) scaled.recycle()
                     frame.recycle()
                 }
                 onProgress((index + 1).toFloat() / times.size)
@@ -205,6 +202,43 @@ object MediaConverter {
         } finally {
             retriever.release()
         }
+    }
+
+    /**
+     * 取得未旋轉、已縮放到 [scaledWidth]×[scaledHeight] 的影格。
+     * API 27+ 使用 getScaledFrameAtTime；若它回傳 null 或較舊 API，退回 getFrameAtTime 再縮放。
+     */
+    private fun scaledFrame(
+        retriever: MediaMetadataRetriever,
+        timeUs: Long,
+        scaledWidth: Int,
+        scaledHeight: Int
+    ): Bitmap? {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            val scaled = retriever.getScaledFrameAtTime(
+                timeUs,
+                MediaMetadataRetriever.OPTION_CLOSEST,
+                scaledWidth,
+                scaledHeight
+            )
+            if (scaled != null) return scaled
+        }
+        val full = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST) ?: return null
+        if (full.width == scaledWidth && full.height == scaledHeight) return full
+        val resized = Bitmap.createScaledBitmap(full, scaledWidth, scaledHeight, true)
+        if (resized !== full) full.recycle()
+        return resized
+    }
+
+    /**
+     * 依影片旋轉角度把影格轉正（0 度回傳原 bitmap）。
+     * 有旋轉時回傳新 bitmap；原 bitmap 仍由呼叫端負責回收。
+     */
+    private fun rotateFrame(frame: Bitmap, rotationDegrees: Int): Bitmap {
+        val rotation = GifPlan.normalizeRotation(rotationDegrees)
+        if (rotation == 0) return frame
+        val matrix = android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }
+        return Bitmap.createBitmap(frame, 0, 0, frame.width, frame.height, matrix, true)
     }
 
     /**
@@ -243,6 +277,7 @@ object MediaConverter {
                     .getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)
             }.getOrDefault(android.media.ExifInterface.ORIENTATION_NORMAL)
 
+            // 取樣同時套用長邊規則與預設像素預算（ImageScaling.DEFAULT_MAX_PIXELS = 24MP）。
             val sample = ImageScaling.sampleSizeFor(bounds.outWidth, bounds.outHeight, maxDimension)
             val options = BitmapFactory.Options().apply {
                 inSampleSize = sample

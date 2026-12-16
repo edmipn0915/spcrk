@@ -20,6 +20,7 @@ import com.spcrk.app.data.WebDavClient
 import com.spcrk.app.data.NoteSyncService
 import com.spcrk.app.getAppContainer
 import com.spcrk.app.ui.l10n.appStrings
+import com.spcrk.app.worker.WorkResync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -50,6 +51,8 @@ fun DataSettingsScreen(
     var webDavMode by remember { mutableStateOf<String?>(null) }
     var webDavPassphrase by remember { mutableStateOf("") }
     var webDavBusy by remember { mutableStateOf(false) }
+    // WebDAV 還原時要下載的備份檔名（預設帶入最近一次上傳的檔名，可編輯）。
+    var webDavRestoreName by remember { mutableStateOf("") }
 
     // 待確認的還原內容 / 重置旗標
     var showRestoreDialog by remember { mutableStateOf(false) }
@@ -131,6 +134,8 @@ fun DataSettingsScreen(
                     settingsStore.reload()
                     modelConfigStore.loadConfigs()
                 }
+                // 還原後重新掛上背景工作（排程、保質期提醒、小工具…）。
+                runCatching { WorkResync.afterRestore(context) }
                 snackbarHostState.showSnackbar(s.restoreDone)
             } catch (e: Exception) {
                 snackbarHostState.showSnackbar(s.restoreFail)
@@ -270,6 +275,8 @@ fun DataSettingsScreen(
                         value = webDavPassword,
                         onValueChange = { settingsStore.setWebDavPassword(it) },
                         label = { Text(s.password) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -291,8 +298,13 @@ fun DataSettingsScreen(
                             enabled = webDavUrl.isNotBlank()
                         ) { Text("上傳備份") }
                         OutlinedButton(
-                            onClick = { webDavMode = "download" },
-                            enabled = webDavUrl.isNotBlank() && webDavLastBackup.isNotBlank()
+                            onClick = {
+                                // 預設下載最近一次上傳的檔名；使用者仍可在對話框改成其他備份檔名。
+                                webDavRestoreName = webDavLastBackup
+                                webDavPassphrase = ""
+                                webDavMode = "download"
+                            },
+                            enabled = webDavUrl.isNotBlank()
                         ) { Text("還原備份") }
                     }
                     if (webDavLastBackup.isNotBlank()) {
@@ -309,33 +321,35 @@ fun DataSettingsScreen(
             item {
                 SettingsSection(title = s.noteSync, icon = Icons.Outlined.Note) {
                     Text(
-                        "透過 WebDAV 同步所有筆記（以標題合併、較新的版本優先）。使用上方 WebDAV 設定，遠端檔名 ${NoteSyncService.REMOTE_FILE}。",
+                        "只同步筆記本（標題「筆記」）。流程：下載遠端 → 以標題合併（更新時間較新者勝）→ 套用本機 → 上傳合併結果；遠端不存在的筆記本內容不會被覆蓋，其他筆記不參與同步。使用上方 WebDAV 設定，遠端檔名 ${NoteSyncService.REMOTE_FILE}。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedButton(
+                            modifier = Modifier.fillMaxWidth(),
                             enabled = webDavUrl.isNotBlank(),
                             onClick = {
                                 scope.launch {
                                     noteSyncService.upload(webDavUrl, webDavUser, webDavPassword)
-                                        .onSuccess { snackbarHostState.showSnackbar("已上傳 $it 則筆記") }
-                                        .onFailure { snackbarHostState.showSnackbar("上傳失敗：${it.message}") }
+                                        .onSuccess { snackbarHostState.showSnackbar("已合併並上傳 $it 則筆記") }
+                                        .onFailure { snackbarHostState.showSnackbar("同步上傳失敗：${it.message}") }
                                 }
                             }
-                        ) { Text("上傳筆記") }
+                        ) { Text("同步（合併後上傳）") }
                         OutlinedButton(
+                            modifier = Modifier.fillMaxWidth(),
                             enabled = webDavUrl.isNotBlank(),
                             onClick = {
                                 scope.launch {
                                     noteSyncService.sync(webDavUrl, webDavUser, webDavPassword)
                                         .onSuccess { plan ->
                                             snackbarHostState.showSnackbar(
-                                                "同步完成：新增 ${plan.toInsert.size}、更新 ${plan.toUpdate.size}"
+                                                "同步完成：新增 ${plan.toInsert.size}、更新 ${plan.toUpdate.size}，已上傳合併結果"
                                             )
                                         }
                                         .onFailure { snackbarHostState.showSnackbar("同步失敗：${it.message}") }
@@ -473,6 +487,8 @@ fun DataSettingsScreen(
                             settingsStore.reload()
                             modelConfigStore.loadConfigs()
                         }
+                        // 清空後把殘留的排程工作取消/重掛並刷新小工具（與 doRestore 一致）
+                        runCatching { WorkResync.afterRestore(context) }
                         snackbarHostState.showSnackbar(s.resetDone)
                     } catch (e: Exception) {
                         snackbarHostState.showSnackbar(s.backupFail)
@@ -484,6 +500,7 @@ fun DataSettingsScreen(
     }
     val activeWebDavMode = webDavMode
     if (activeWebDavMode != null) {
+        val uploadMode = activeWebDavMode == "upload"
         AlertDialog(
             onDismissRequest = {
                 if (!webDavBusy) {
@@ -491,60 +508,91 @@ fun DataSettingsScreen(
                     webDavPassphrase = ""
                 }
             },
-            title = { Text(if (activeWebDavMode == "upload") "上傳加密備份到 WebDAV" else "從 WebDAV 還原") },
+            title = { Text(if (uploadMode) "上傳加密備份到 WebDAV" else "從 WebDAV 還原") },
             text = {
                 Column {
                     Text(
-                        if (activeWebDavMode == "upload") {
-                            "備份會先用密碼加密（AES-256-GCM）再上傳；密碼不會儲存。"
+                        if (uploadMode) {
+                            "備份會先用密碼加密（AES-256-GCM）再上傳；密碼至少 6 個字元，不會儲存。"
                         } else {
-                            "輸入當初加密備份的密碼，解密後會覆蓋目前資料。"
+                            "輸入要下載的備份檔名與當初加密的密碼；解密成功後會先顯示 10 秒倒數確認，確認後才覆蓋目前資料。"
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                    if (!uploadMode) {
+                        OutlinedTextField(
+                            value = webDavRestoreName,
+                            onValueChange = { webDavRestoreName = it },
+                            label = { Text("備份檔名") },
+                            placeholder = { Text("sparck_backup_日期_時間.spbk") },
+                            singleLine = true,
+                            enabled = !webDavBusy,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
                     OutlinedTextField(
                         value = webDavPassphrase,
                         onValueChange = { webDavPassphrase = it },
                         label = { Text("備份密碼") },
                         singleLine = true,
+                        enabled = !webDavBusy,
                         visualTransformation = PasswordVisualTransformation(),
+                        supportingText = {
+                            if (uploadMode && webDavPassphrase.length < 6) {
+                                Text("密碼至少 6 個字元")
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
             confirmButton = {
+                val passphraseOk = if (uploadMode) webDavPassphrase.length >= 6 else webDavPassphrase.isNotBlank()
+                val fileNameOk = uploadMode || webDavRestoreName.isNotBlank()
                 TextButton(
-                    enabled = webDavPassphrase.isNotBlank() && !webDavBusy,
+                    enabled = passphraseOk && fileNameOk && !webDavBusy,
                     onClick = {
                         val passphrase = webDavPassphrase
+                        val passChars = passphrase.toCharArray()
+                        val restoreName = webDavRestoreName.trim()
                         webDavBusy = true
                         scope.launch {
                             try {
-                                if (activeWebDavMode == "upload") {
-                                    val bytes = BackupCipher.encrypt(
-                                        backupManager.buildBackupJson(),
-                                        passphrase.toCharArray()
-                                    )
+                                if (uploadMode) {
                                     val name = backupManager.encryptedBackupFileName()
-                                    webDavClient.upload(
-                                        webDavUrl, webDavUser, webDavPassword, name, bytes
-                                    ).getOrThrow()
+                                    // 備份序列化與加密都在 IO 執行緒（PBKDF2 15 萬次，不能卡主執行緒）。
+                                    val bytes = withContext(Dispatchers.IO) {
+                                        val json = backupManager.buildBackupJson()
+                                        BackupCipher.encrypt(json, passChars)
+                                    }
+                                    withContext(Dispatchers.IO) {
+                                        webDavClient.upload(
+                                            webDavUrl, webDavUser, webDavPassword, name, bytes
+                                        ).getOrThrow()
+                                    }
                                     settingsStore.setWebDavLastBackup(name)
+                                    webDavMode = null
+                                    webDavPassphrase = ""
                                     snackbarHostState.showSnackbar("已上傳 $name")
                                 } else {
-                                    val name = webDavLastBackup
-                                    val bytes = webDavClient.download(
-                                        webDavUrl, webDavUser, webDavPassword, name
-                                    ).getOrThrow()
-                                    val json = BackupCipher.decrypt(bytes, passphrase.toCharArray())
-                                    backupManager.restoreFromJson(json)
-                                    snackbarHostState.showSnackbar("已從 $name 還原")
+                                    // 下載與解密在 IO 執行緒；解密成功只準備內容，不直接還原。
+                                    val json = withContext(Dispatchers.IO) {
+                                        val bytes = webDavClient.download(
+                                            webDavUrl, webDavUser, webDavPassword, restoreName
+                                        ).getOrThrow()
+                                        BackupCipher.decrypt(bytes, passChars)
+                                    }
+                                    pendingRestoreJson = json
+                                    webDavMode = null
+                                    webDavPassphrase = ""
+                                    // 走既有的 10 秒倒數確認 → doRestore（重新載入設定與模型設定）。
+                                    showRestoreDialog = true
                                 }
-                                webDavMode = null
-                                webDavPassphrase = ""
                             } catch (t: Throwable) {
                                 snackbarHostState.showSnackbar("失敗：${t.message ?: t.javaClass.simpleName}")
                             } finally {
+                                passChars.fill('\u0000')
                                 webDavBusy = false
                             }
                         }

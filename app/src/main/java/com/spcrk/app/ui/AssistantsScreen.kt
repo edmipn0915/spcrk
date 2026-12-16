@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
-import com.spcrk.app.ui.theme.techRipple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,8 +23,7 @@ fun AssistantsScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(s.assistantsTitle) },
                 navigationIcon = {
-                    IconButton(onClick = {},
-modifier = Modifier.techRipple(onClick = onBackClick)) {
+                    IconButton(onClick = onBackClick) {
                         Icon(Icons.Default.ArrowBack, contentDescription = s.back)
                     }
                 }

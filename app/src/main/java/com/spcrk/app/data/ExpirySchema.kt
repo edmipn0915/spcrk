@@ -10,6 +10,30 @@ internal object ExpirySchema {
 
     const val TABLE_NAME = "expiry_items"
 
+    /**
+     * v6 凍結的建表 SQL（只含當時的 11 個欄位）。
+     *
+     * `MIGRATION_5_6` 必須永遠執行這份 SQL，而不是最新的 [CREATE_TABLE_SQL]：
+     * 否則舊版 App（資料庫版本 5）升級時會直接建出 v8 的表，接著 `MIGRATION_7_8`
+     * 的 `ALTER TABLE ADD COLUMN` 會因欄位已存在而失敗。新增欄位時請走新的 migration。
+     */
+    val CREATE_TABLE_SQL_V6: String = """
+        CREATE TABLE IF NOT EXISTS `$TABLE_NAME` (
+            `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            `name` TEXT NOT NULL,
+            `expiryEpochDay` INTEGER NOT NULL,
+            `remindDaysBefore` INTEGER NOT NULL,
+            `quantity` TEXT NOT NULL,
+            `note` TEXT NOT NULL,
+            `photoPath` TEXT,
+            `source` TEXT NOT NULL,
+            `ocrRaw` TEXT NOT NULL,
+            `createdAt` INTEGER NOT NULL,
+            `updatedAt` INTEGER NOT NULL
+        )
+    """.trimIndent()
+
+    /** 目前（v8）的完整建表 SQL；僅供新安裝／一致性測試比對，不用於 v5→v6 遷移。 */
     val CREATE_TABLE_SQL: String = """
         CREATE TABLE IF NOT EXISTS `$TABLE_NAME` (
             `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,

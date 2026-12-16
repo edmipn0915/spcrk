@@ -1,7 +1,11 @@
 package com.spcrk.app.ui.media
 
+import android.Manifest
 import android.app.Application
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -164,7 +168,7 @@ class MediaToolsViewModel(application: Application) : AndroidViewModel(applicati
             try {
                 val output = withContext(Dispatchers.IO) {
                     val dir = MediaConverter.outputDir(getApplication())
-                    val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                    val stamp = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
                     File(dir, "spcrk_${stamp}.$extension")
                 }
                 val message = withContext(Dispatchers.IO) { block(output) }
@@ -188,11 +192,37 @@ class MediaToolsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /**
+     * API 26–28 寫入公共 Pictures/Music 目錄需要 WRITE_EXTERNAL_STORAGE；
+     * Android 10+ 走 MediaStore，不需要這個權限。
+     */
+    fun needsLegacyStoragePermission(): Boolean {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) return false
+        return ContextCompat.checkSelfPermission(
+            getApplication<Application>(),
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        ) != PackageManager.PERMISSION_GRANTED
+    }
+
+    /** 使用者在 API 26–28 拒絕（或未授予）儲存權限時，顯示明確原因而不是靜默失敗。 */
+    fun reportSavePermissionDenied() {
+        _uiState.update {
+            it.copy(
+                savedMessage = "缺少儲存空間權限，無法儲存到裝置。請允許「儲存空間」權限後，再按一次「儲存到裝置」。"
+            )
+        }
+    }
+
     /** 把最後結果另存到相簿／音樂（Pictures/Sparck、Music/Sparck）。 */
     fun saveLast() {
         val state = _uiState.value
         val path = state.outputPath ?: return
         if (state.saving) return
+        // 儲存前再檢查一次：即使 UI 沒擋到，沒有權限也不寫入（避免舊版 MediaExporter 靜默失敗）。
+        if (needsLegacyStoragePermission()) {
+            reportSavePermissionDenied()
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(saving = true, savedMessage = null) }
             val result = withContext(Dispatchers.IO) {

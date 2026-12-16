@@ -201,4 +201,74 @@ class NotePagerTest {
     fun `append respects page cap for legacy notes`() {
         assertEquals("舊筆記", NotePager.appendPage("舊筆記", "新頁", t1, zone, maxPages = 1))
     }
+
+    // ───────── 頁面內容含「像頁碼標記」的行：必須轉義，不能被拆成新頁 ─────────
+
+    private val markerLike = "--- 第 1 頁 · 2023-11-15 06:13 ---"
+
+    @Test
+    fun `page text containing a marker line stays one page`() {
+        val body = "第一行\n$markerLike\n最後一行"
+        val content = NotePager.appendPage("", body, t0, zone)
+
+        assertEquals(1, NotePager.pageCount(content))
+        assertEquals(listOf(body), NotePager.pages(content))
+        // 儲存內容中該行被轉義（行首多一個反斜線）
+        assertTrue(content.contains("\\$markerLike"))
+        // 已是標準格式 → ensureMarked 原樣保留（idempotent）
+        assertEquals(content, NotePager.ensureMarked(content, t1, zone))
+    }
+
+    @Test
+    fun `marker-like lines survive append edit and delete`() {
+        val body = "前\n$markerLike\n後"
+        val another = "a\n--- 第 2 頁 · 2024-01-02 03:04 ---\nb\n--- 第 3 頁 · 2025-05-06 07:08 ---\nc"
+
+        val first = NotePager.appendPage("", "第一頁", t0, zone)
+        val appended = NotePager.appendPage(first, body, t1, zone)
+        assertEquals(2, NotePager.pageCount(appended))
+        assertEquals(listOf("第一頁", body), NotePager.pages(appended))
+
+        // 編輯第 1 頁放入含多個標記行的內容：仍是 2 頁
+        val edited = NotePager.replacePage(appended, 1, another, t1, zone)
+        assertEquals(2, NotePager.pageCount(edited))
+        assertEquals(listOf(another, body), NotePager.pages(edited))
+
+        // 刪除第 1 頁後，剩下的頁內容原樣保留、頁碼重排為 1
+        val deleted = NotePager.deletePage(edited, 1)
+        assertEquals(1, NotePager.pageCount(deleted))
+        assertEquals(listOf(body), NotePager.pages(deleted))
+        assertTrue(deleted.startsWith("--- 第 1 頁 · "))
+        assertTrue(deleted.contains("\\$markerLike"))
+
+        // 刪除後再追加：新頁是第 2 頁，舊頁內容不變
+        val reAppended = NotePager.appendPage(deleted, "再一頁", t1, zone)
+        assertEquals(2, NotePager.pageCount(reAppended))
+        assertEquals(listOf(body, "再一頁"), NotePager.pages(reAppended))
+    }
+
+    @Test
+    fun `marker-like line in legacy text is preserved when normalized`() {
+        // 舊格式裡已經帶反斜線原文的行，轉成標準格式（再轉義一層）後仍可原樣還原。
+        val escapedLegacy = "舊筆記\n\\$markerLike\n尾巴"
+        val normalized = NotePager.ensureMarked(escapedLegacy, t0, zone)
+        assertEquals(1, NotePager.pageCount(normalized))
+        assertEquals(listOf(escapedLegacy), NotePager.pages(normalized))
+        assertEquals(normalized, NotePager.ensureMarked(normalized, t1, zone))
+    }
+
+    @Test
+    fun `backslash-prefixed marker line round-trips through append`() {
+        val body = "\\$markerLike"
+        val content = NotePager.appendPage("", body, t0, zone)
+        assertEquals(1, NotePager.pageCount(content))
+        assertEquals(listOf(body), NotePager.pages(content))
+        assertEquals(content, NotePager.ensureMarked(content, t1, zone))
+
+        // 再多一層反斜線也原樣保留
+        val body2 = "\\\\$markerLike"
+        val content2 = NotePager.appendPage("", body2, t0, zone)
+        assertEquals(1, NotePager.pageCount(content2))
+        assertEquals(listOf(body2), NotePager.pages(content2))
+    }
 }

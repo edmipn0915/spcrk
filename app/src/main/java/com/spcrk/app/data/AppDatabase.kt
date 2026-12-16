@@ -37,10 +37,13 @@ abstract class AppDatabase : RoomDatabase() {
          * 注意：原本使用 `fallbackToDestructiveMigration()`，升級時遇到沒有遷移的版本
          * 會直接清空使用者資料。這裡改為明確遷移：寧可拋錯也不能靜默刪資料。
          * 之後每次新增/修改實體都必須補一個 `MIGRATION_n_n+1`。
+         *
+         * 這裡只能執行 v6 當時的凍結結構（[ExpirySchema.CREATE_TABLE_SQL_V6]）；
+         * v7/v8 新增的欄位由後續 migration 的 `ALTER TABLE` 補上。
          */
         val MIGRATION_5_6: Migration = object : Migration(5, 6) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(ExpirySchema.CREATE_TABLE_SQL)
+                database.execSQL(ExpirySchema.CREATE_TABLE_SQL_V6)
             }
         }
 

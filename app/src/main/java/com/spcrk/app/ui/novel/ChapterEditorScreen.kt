@@ -51,6 +51,7 @@ fun ChapterEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text("編輯章節") },
                 navigationIcon = {
                     IconButton(onClick = {

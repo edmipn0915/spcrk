@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.spcrk.app.data.ChatMessage
 import com.spcrk.app.data.DownloadHistory
 import com.spcrk.app.data.Note
+import com.spcrk.app.domain.note.NotePager
 import com.spcrk.app.getAppContainer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,7 +87,9 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         }
         if (tab == 0 || tab == 2) {
             allNotes.filter { it.title.contains(query, ignoreCase = true) || it.content.contains(query, ignoreCase = true) }.forEach {
-                results.add(SearchResult("note", it.title, it.content.take(100), it.updatedAt, it.id))
+                // 摘要移除「--- 第 N 頁 · 時間 ---」頁面標記，只留頁面內容（最多 100 字）。
+                val snippet = NotePager.pages(it.content).joinToString("\n").take(100)
+                results.add(SearchResult("note", it.title, snippet, it.updatedAt, it.id))
             }
         }
         if (tab == 0 || tab == 3) {

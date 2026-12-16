@@ -58,10 +58,16 @@ object ExpiryText {
         return "${items.size} 件商品即將到期\n$detail"
     }
 
-    /** 桌面小工具：最近到期的 [limit] 件（依剩餘天數升冪）。 */
+    /**
+     * 桌面小工具：即將到期（`daysLeft >= 0`）的最近 [limit] 件（依剩餘天數升冪）。
+     *
+     * 已過期項目只留在 App 內的「已過期」分組，不放進小工具：
+     * 小工具是「接下來要留意什麼」的提醒，不是過期清單。
+     */
     fun widgetEntries(items: List<RowData>, todayEpochDay: Long, limit: Int = 3): List<WidgetEntry> {
         if (limit <= 0) return emptyList()
         return items
+            .filter { daysLeft(it.expiryEpochDay, todayEpochDay) >= 0L }
             .sortedWith(
                 compareBy<RowData> { daysLeft(it.expiryEpochDay, todayEpochDay) }
                     .thenBy { it.name }
@@ -77,6 +83,10 @@ object ExpiryText {
             }
     }
 
+    /** 小工具沒有可顯示的「即將到期」項目時的提示（與 [widgetFooter] 的零筆文案一致）。 */
+    fun widgetEmptyText(totalCount: Int): String =
+        if (totalCount <= 0) "還沒有項目，點一下新增" else "目前沒有即將到期的項目"
+
     fun widgetFooter(total: Int): String =
-        if (total <= 0) "還沒有項目，點一下新增" else "共 $total 件 · 點擊查看"
+        if (total <= 0) widgetEmptyText(0) else "共 $total 件 · 點擊查看"
 }

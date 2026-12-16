@@ -36,7 +36,6 @@ import com.spcrk.app.ui.SettingsScreen
 import com.spcrk.app.ui.HistoryScreen
 import com.spcrk.app.ui.AssistantsScreen
 import com.spcrk.app.ui.NotesScreen
-import com.spcrk.app.ui.NoteEditScreen
 import com.spcrk.app.ui.SearchScreen
 import com.spcrk.app.ui.SearchSettingsScreen
 import com.spcrk.app.ui.ModelManageScreen
@@ -82,7 +81,6 @@ sealed class Screen(val route: String) {
     object History : Screen("history")
     object Assistants : Screen("assistants")
     object Notes : Screen("notes")
-    object NoteEdit : Screen("note_edit")
     object Search : Screen("search")
     object ModelManage : Screen("model_manage")
     object McpManage : Screen("mcp_manage")
@@ -387,22 +385,12 @@ fun AppNavigation(
                     onBackClick = { navController.popBackStack() }
                 )
             }
-            composable(
-                route = "${Screen.NoteEdit.route}/{noteId}",
-                arguments = listOf(navArgument("noteId") { type = NavType.StringType })
-            ) { backStackEntry ->
-                val noteIdStr = backStackEntry.arguments?.getString("noteId")
-                val noteId = if (noteIdStr == "new") null else noteIdStr?.toLongOrNull()
-                NoteEditScreen(
-                    noteId = noteId,
-                    onBackClick = { navController.popBackStack() }
-                )
-            }
             composable(Screen.Search.route) {
                 SearchScreen(
                     onBackClick = { navController.popBackStack() },
-                    onNavigateToNote = { noteId ->
-                        navController.navigate("${Screen.NoteEdit.route}/$noteId")
+                    // 筆記已是單一筆記本：一律開啟筆記本，不再進入舊版單篇編輯器。
+                    onNavigateToNote = { _ ->
+                        navController.navigate(Screen.Notes.route)
                     },
                     onNavigateToChat = { convId ->
                         navController.navigate(Screen.Chat.route)
