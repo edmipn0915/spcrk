@@ -151,6 +151,23 @@
 4. 排程：更多動作（WebDAV 備份、AI 摘要）。
 5. 設定：把媒體預設選項集中到設定頁；**下載功能維持不動**（依使用者要求）。
 
+## 純 JVM 操作模擬器（2026-12-16，不需要模擬器/裝置）
+
+- 筆記操作已抽成 `domain/note/NotebookEngine`（注入 `NotebookStorage` 與時鐘），
+  `NotebookViewModel` 與模擬器共用同一份邏輯，避免「模擬版」和 App 行為分叉。
+- 執行方式：
+  - `gradlew simulate`（預設情境）
+  - `gradlew simulate -PsimScript="notes add 第一頁; notes edit 1 改過; notes list; gif 160 5 2"`
+  - 輸出寫在 `app/build/sim/simulation.txt`（UTF-8，避免 Windows 主控台亂碼）
+- 指令：`notes add|edit|delete|list|reset`、`gif <寬> <fps> <秒> [loop|once]`、
+  `image <寬> <高> <長邊> [品質]`、`sync`、`schedule <cron> [次數]`、`help`、`exit`。
+- 模擬器用獨立的完整 `GifReader`（GIF89a 解析 + LZW 解碼）逐幀比對像素，等於在 JVM 上驗證
+  「編碼器輸出真的是可解碼的 GIF」；`OperationSimulationTest` 另有 6 個情境測試
+  （筆記流程、舊筆記轉換、GIF loop/once、損壞最小碼長被拒、同步合併、排程）。
+- **不模擬的部分**：Android 的 Bitmap 實際解碼/編碼、Room/SQLite、權限、Compose 畫面渲染。
+  這些仍需要裝置/模擬器，或未來加入 Robolectric（需新增測試依賴）才能覆蓋。
+- 測試總數：**397**（新增 `OperationSimulationTest` 7、`OperationSimulatorCliTest` 1）。
+
 ## 後續強化候選（非阻擋，未排程）
 
 1. 真機／模擬器手動驗收（目前所有驗證都是單元測試 + 編譯 + 打包）。

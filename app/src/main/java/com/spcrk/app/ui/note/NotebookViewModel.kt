@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.spcrk.app.data.Note
 import com.spcrk.app.domain.note.NotePageSource
 import com.spcrk.app.domain.note.NotePager
+import com.spcrk.app.domain.note.NotebookEngine
+import com.spcrk.app.domain.note.NotebookStorage
 import com.spcrk.app.getAppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +35,35 @@ class NotebookViewModel(application: Application) : AndroidViewModel(application
 
     private val repository = getAppContainer(application).repository
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** 畫面與 JVM 模擬器共用的操作邏輯；儲存由 Room 實作。 */
+    private val engine = NotebookEngine(
+        storage = object : NotebookStorage {
+            override suspend fun loadContent(): String? = repository.snapshotNotes().firstOrNull()?.content
+
+            override suspend fun saveContent(content: String, timestamp: Long) {
+                val existing = repository.snapshotNotes().firstOrNull()
+                if (existing == null) {
+                    repository.addNote(
+                        Note(
+                            title = NotePager.NOTEBOOK_TITLE,
+                            content = content,
+                            createdAt = timestamp,
+                            updatedAt = timestamp
+                        )
+                    )
+                } else {
+                    repository.updateNote(
+                        existing.copy(title = NotePager.NOTEBOOK_TITLE, content = content, updatedAt = timestamp)
+                    )
+                }
+            }
+
+            override suspend fun clear() {
+                repository.snapshotNotes().firstOrNull()?.let { repository.deleteNote(it) }
+            }
+        }
+    )
 
     private val _uiState = MutableStateFlow(NotebookUiState())
     val uiState: StateFlow<NotebookUiState> = _uiState.asStateFlow()
@@ -74,50 +105,17 @@ class NotebookViewModel(application: Application) : AndroidViewModel(application
         prefs.edit().putBoolean(KEY_MERGED, true).apply()
     }
 
-    fun appendPage(text: String) {
-        val page = text.trim()
-        if (page.isEmpty()) return
-        viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val existing = repository.snapshotNotes().firstOrNull()
-            val merged = NotePager.appendPage(existing?.content ?: "", page, now)
-            runCatching {
-                if (existing == null) {
-                    repository.addNote(Note(title = NotePager.NOTEBOOK_TITLE, content = merged, createdAt = now, updatedAt = now))
-                } else {
-                    repository.updateNote(existing.copy(content = merged, updatedAt = now))
-                }
-            }.onFailure { error -> _uiState.update { it.copy(error = error.message) } }
-        }
-    }
+    fun appendPage(text: String) = runEngine { engine.appendPage(text) }
 
     /** 編輯某一頁（頁碼 1 起始）；空白內容忽略。 */
-    fun updatePage(pageNumber: Int, text: String) {
-        val page = text.trim()
-        if (page.isEmpty()) return
-        viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val existing = repository.snapshotNotes().firstOrNull() ?: return@launch
-            val updated = NotePager.replacePage(existing.content, pageNumber, page, now)
-            runCatching {
-                repository.updateNote(existing.copy(content = updated, updatedAt = now))
-            }.onFailure { error -> _uiState.update { it.copy(error = error.message) } }
-        }
-    }
+    fun updatePage(pageNumber: Int, text: String) = runEngine { engine.updatePage(pageNumber, text) }
 
     /** 刪除某一頁；刪到沒有頁面時整本筆記刪除，UI 會回到空狀態。 */
-    fun deletePage(pageNumber: Int) {
+    fun deletePage(pageNumber: Int) = runEngine { engine.deletePage(pageNumber) }
+
+    private fun runEngine(block: suspend () -> Unit) {
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val existing = repository.snapshotNotes().firstOrNull() ?: return@launch
-            val updated = NotePager.deletePage(existing.content, pageNumber)
-            runCatching {
-                if (updated.isBlank()) {
-                    repository.deleteNote(existing)
-                } else {
-                    repository.updateNote(existing.copy(content = updated, updatedAt = now))
-                }
-            }.onFailure { error -> _uiState.update { it.copy(error = error.message) } }
+            runCatching { block() }.onFailure { error -> _uiState.update { it.copy(error = error.message) } }
         }
     }
 

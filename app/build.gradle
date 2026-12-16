@@ -286,3 +286,29 @@ tasks.matching { it.name.startsWith('lint') }.configureEach { t ->
         t.dependsOn compressEngineDebug
     }
 }
+
+// 純 JVM 操作模擬器（不需要 Android 模擬器或裝置）：
+//   gradlew simulate                                             # 預設情境
+//   gradlew simulate -PsimScript="notes add 第一頁; gif 160 5 2"  # 自訂腳本
+// 走 AGP 的 unit-test classpath（含 Compose runtime），由 OperationSimulatorCliTest 執行。
+tasks.register('simulate') {
+    group = 'verification'
+    description = 'JVM operation simulator via unit-test classpath (no emulator)'
+    dependsOn 'testDebugUnitTest'
+}
+
+tasks.withType(Test).configureEach { t ->
+    t.outputs.upToDateWhen { false }
+    if (project.hasProperty('simScript')) {
+        t.systemProperty 'sim.script', project.property('simScript')
+        t.testLogging {
+            showStandardStreams = true
+        }
+    }
+}
+
+if (project.hasProperty('simScript')) {
+    tasks.matching { it.name == 'testDebugUnitTest' }.configureEach {
+        filter { includeTestsMatching 'com.spcrk.app.sim.OperationSimulatorCliTest' }
+    }
+}
