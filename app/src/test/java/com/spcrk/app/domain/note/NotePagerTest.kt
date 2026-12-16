@@ -148,4 +148,57 @@ class NotePagerTest {
         assertEquals(content, NotePager.deletePage(content, 4))
         assertEquals("", NotePager.deletePage("", 1))
     }
+
+    @Test
+    fun `appending to a legacy unmarked note keeps the old text as page one`() {
+        val content = NotePager.appendPage("舊筆記內容", "新的一頁", t1, zone)
+        assertEquals(2, NotePager.pageCount(content))
+        assertEquals(listOf("舊筆記內容", "新的一頁"), NotePager.pages(content))
+        assertTrue(content.startsWith("--- 第 1 頁 · "))
+        assertTrue(content.contains("--- 第 2 頁 · "))
+    }
+
+    @Test
+    fun `mixed prefix and markers are normalized without losing text`() {
+        // 舊版 bug 可能留下的格式：前綴文字 + 從第 2 頁開始的標記
+        val mixed = "舊內容前綴\n\n--- 第 2 頁 · 2023-11-15 06:13 ---\n\n第二頁內容"
+        assertEquals(2, NotePager.pageCount(mixed))
+        assertEquals(listOf("舊內容前綴", "第二頁內容"), NotePager.pages(mixed))
+
+        val appended = NotePager.appendPage(mixed, "第三頁", t1, zone)
+        assertEquals(listOf("舊內容前綴", "第二頁內容", "第三頁"), NotePager.pages(appended))
+        assertEquals(3, NotePager.pageCount(appended))
+        assertTrue(appended.contains("--- 第 1 頁 · "))
+        assertTrue(appended.contains("--- 第 3 頁 · "))
+    }
+
+    @Test
+    fun `editing and deleting legacy pages preserves untouched text`() {
+        val content = NotePager.appendPage("舊筆記", "新的一頁", t1, zone)
+        assertEquals(2, NotePager.pageCount(content))
+
+        val edited = NotePager.replacePage(content, 1, "改過的舊筆記", t1, zone)
+        assertEquals(listOf("改過的舊筆記", "新的一頁"), NotePager.pages(edited))
+
+        assertEquals(listOf("舊筆記"), NotePager.pages(NotePager.deletePage(content, 2)))
+        assertEquals(listOf("新的一頁"), NotePager.pages(NotePager.deletePage(content, 1)))
+    }
+
+    @Test
+    fun `ensureMarked is idempotent and converts legacy`() {
+        val marked = NotePager.appendPage("", "第一頁", t0, zone)
+        assertEquals(marked, NotePager.ensureMarked(marked, t1, zone))
+
+        val converted = NotePager.ensureMarked("沒有標記", t0, zone)
+        assertEquals(1, NotePager.pageCount(converted))
+        assertEquals(listOf("沒有標記"), NotePager.pages(converted))
+        assertTrue(converted.startsWith("--- 第 1 頁 · "))
+
+        assertEquals("", NotePager.ensureMarked("  ", t0, zone))
+    }
+
+    @Test
+    fun `append respects page cap for legacy notes`() {
+        assertEquals("舊筆記", NotePager.appendPage("舊筆記", "新頁", t1, zone, maxPages = 1))
+    }
 }

@@ -161,4 +161,27 @@ class OperationSimulationTest {
         assertEquals(LocalDateTime.of(2026, 12, 16, 21, 1), CronSchedule.nextRun("* * * * *", base))
         assertEquals(LocalDateTime.of(2026, 12, 17, 9, 0), CronSchedule.nextRun("0 9 * * *", base))
     }
+
+    @Test
+    fun `legacy notebook simulation preserves text through append edit and delete`() = runBlocking {
+        val storage = MemoryStorage(content = "舊筆記內容")
+        var clock = 10_000L
+        val engine = NotebookEngine(storage) {
+            clock += 1_000L
+            clock
+        }
+
+        assertTrue(engine.appendPage("新的一頁"))
+        assertEquals(listOf("舊筆記內容", "新的一頁"), NotePager.pages(storage.content!!))
+        assertEquals(2, NotePager.pageCount(storage.content!!))
+
+        assertTrue(engine.updatePage(1, "改過的舊筆記"))
+        assertEquals(listOf("改過的舊筆記", "新的一頁"), NotePager.pages(storage.content!!))
+
+        assertTrue(engine.deletePage(2))
+        assertEquals(listOf("改過的舊筆記"), NotePager.pages(storage.content!!))
+
+        assertTrue(engine.deletePage(1))
+        assertNull(storage.content)
+    }
 }

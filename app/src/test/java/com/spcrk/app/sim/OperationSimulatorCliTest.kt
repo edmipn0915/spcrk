@@ -39,6 +39,9 @@ class OperationSimulatorCliTest {
         const val DEFAULT_SCRIPT =
             "notes add 第一頁; notes add 第二頁; notes add 第三頁; " +
                 "notes edit 2 改過的第二頁; notes delete 1; notes list; " +
-                "gif 160 5 2; image 4000 3000 1600 80; sync; schedule 0 9 * * * 3"
+                "gif 160 5 2; image 4000 3000 1600 80; sync; schedule 0 9 * * * 3; " +
+                "notes reset; notes legacy 舊筆記內容; notes add 新的一頁; notes list; " +
+                "notes edit 1 改過的舊筆記; notes list; notes delete 2; notes list; " +
+                "notes legacy 孤頁; notes delete 1; notes list"
     }
 }

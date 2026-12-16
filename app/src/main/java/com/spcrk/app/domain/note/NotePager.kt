@@ -12,12 +12,13 @@ data class NotePageSource(
 )
 
 /**
- * 「單頁追加」筆記模型（純 Kotlin，可單元測試）。
+ * 筆記本頁面模型（純 Kotlin，可單元測試）。
  *
- * 需求是「筆記只能一直加一頁」：整本筆記就是一段文字，頁與頁之間用固定標記分隔，
- * 只能往**最後面**追加，不能插入中間、不能刪除舊頁。這樣做的好處：
- *  - 內容就是純文字 → 可直接被既有搜尋、備份、加密欄位機制處理；
- *  - 不需要額外的「頁」資料表，也不必處理頁碼重排。
+ * 整本筆記就是一段純文字，頁與頁之間用固定標記分隔（好處：內容可被既有搜尋、備份、
+ * 加密機制直接處理，不需要額外的頁資料表）。支援：
+ *  - 追加頁（[appendPage]）、**編輯頁**（[replacePage]）、**刪除頁並重排頁碼**（[deletePage]）；
+ *  - 舊版「無標記」單頁筆記與「前綴文字 + 標記」的混合格式：前綴會被視為第 1 頁，
+ *    並在寫入時正規化為標記格式，避免舊資料在追加/編輯/刪除後遺失（見 [ensureMarked]）。
  *
  * 頁面標記格式（固定、可被正則辨識）：
  * ```
@@ -32,47 +33,99 @@ object NotePager {
     private val MARKER = Regex("""^--- 第 (\d+) 頁 · (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) ---$""", RegexOption.MULTILINE)
     private val TIMESTAMP_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
+    /** 解析後的頁面：`number`/`timestamp` 為 null 代表舊版沒有標記的前綴頁。 */
+    private data class Block(val number: Int?, val timestamp: String?, val body: String)
+
     fun pageMarker(pageNumber: Int, timestamp: Long, zone: ZoneId = ZoneId.systemDefault()): String {
         val time = Instant.ofEpochMilli(timestamp).atZone(zone).format(TIMESTAMP_FORMAT)
         return "--- 第 $pageNumber 頁 · $time ---"
     }
 
-    /** 目前頁數：有標記就數標記；沒有標記但有內容視為 1 頁；空白＝0 頁。 */
-    fun pageCount(content: String): Int {
-        val markers = MARKER.findAll(content).count()
-        if (markers > 0) return markers
-        return if (content.isBlank()) 0 else 1
+    private fun formatTime(timestamp: Long, zone: ZoneId): String =
+        Instant.ofEpochMilli(timestamp).atZone(zone).format(TIMESTAMP_FORMAT)
+
+    /**
+     * 把內容切成頁面：
+     *  - 空白 → 0 頁；
+     *  - 無任何標記且非空 → 1 個 legacy 頁；
+     *  - 有標記：第一個標記之前的非空文字視為 legacy 第 1 頁，之後每個標記一頁。
+     */
+    private fun blocks(content: String): List<Block> {
+        if (content.isBlank()) return emptyList()
+        val matches = MARKER.findAll(content).toList()
+        if (matches.isEmpty()) return listOf(Block(null, null, content.trim()))
+        val result = ArrayList<Block>(matches.size + 1)
+        val prefix = content.substring(0, matches.first().range.first).trim()
+        if (prefix.isNotEmpty()) result += Block(null, null, prefix)
+        matches.forEachIndexed { index, match ->
+            val start = match.range.last + 1
+            val end = if (index + 1 < matches.size) matches[index + 1].range.first else content.length
+            result += Block(
+                number = match.groupValues[1].toIntOrNull(),
+                timestamp = match.groupValues[2],
+                body = content.substring(start, end).trim()
+            )
+        }
+        return result
     }
+
+    /** 重新輸出成標準標記格式（頁碼 1..N；沒有時間戳的 legacy 頁使用 [fallbackTimestamp]）。 */
+    private fun render(blocks: List<Block>, fallbackTimestamp: String): String =
+        blocks.mapIndexed { index, block ->
+            "--- 第 ${index + 1} 頁 · ${block.timestamp ?: fallbackTimestamp} ---\n\n${block.body}"
+        }.joinToString("\n\n")
+
+    /**
+     * 正規化：把 legacy 頁（無標記前綴）與不連續的頁碼轉成標準標記格式。
+     * 已是標準格式（頁碼 1..N、每頁都有時間戳、沒有前綴）時原樣回傳（idempotent）；
+     * 空白內容回傳空字串。legacy 頁使用 [timestamp] 作為時間戳。
+     */
+    fun ensureMarked(content: String, timestamp: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+        val list = blocks(content)
+        if (list.isEmpty()) return ""
+        val canonical = list.withIndex().all { (index, block) ->
+            block.number == index + 1 && block.timestamp != null
+        }
+        if (canonical) return content
+        return render(list, formatTime(timestamp, zone))
+    }
+
+    /** 目前頁數：頁面區塊數（空白＝0、legacy 單頁＝1、前綴頁也計算在內）。 */
+    fun pageCount(content: String): Int = blocks(content).size
 
     /**
      * 追加一頁。`pageText` 會先 trim；空內容不允許追加（回傳原內容）。
-     * 追加後頁數上限 [MAX_PAGES]，超過就不再接受（避免無限膨脹）。
+     * 追加前會先 [ensureMarked]（legacy 頁使用 [legacyTimestamp]，預設等於本次時間），
+     * 所以對舊版無標記筆記追加時，舊內容會保留為第 1 頁。
+     * 追加後頁數上限 [maxPages]，超過就不再接受（避免無限膨脹）。
      */
     fun appendPage(
         content: String,
         pageText: String,
         timestamp: Long,
         zone: ZoneId = ZoneId.systemDefault(),
-        maxPages: Int = MAX_PAGES
+        maxPages: Int = MAX_PAGES,
+        legacyTimestamp: Long = timestamp
     ): String {
         val page = pageText.trim()
         if (page.isEmpty()) return content
         if (pageCount(content) >= maxPages) return content
 
-        val nextPage = pageCount(content) + 1
+        val base = ensureMarked(content, legacyTimestamp, zone)
+        val nextPage = pageCount(base) + 1
         val marker = pageMarker(nextPage, timestamp, zone)
-        return if (content.isBlank()) {
+        return if (base.isBlank()) {
             "$marker\n\n$page"
         } else {
-            "${content.trimEnd()}\n\n$marker\n\n$page"
+            "${base.trimEnd()}\n\n$marker\n\n$page"
         }
     }
 
     /**
      * 編輯第 [pageNumber] 頁（1 起始）。空白內容、越界 → 原內容不變。
      *
-     * 被編輯的頁更新時間戳，其他頁的時間戳與頁碼不變；舊版無標記的單頁內容
-     * 會被轉成有標記的一頁。
+     * 被編輯的頁更新時間戳，其他頁的時間戳不變；整體會正規化為標準標記格式
+     * （legacy 前綴頁在編輯其他頁時會保留並補上時間戳）。
      */
     fun replacePage(
         content: String,
@@ -83,55 +136,36 @@ object NotePager {
     ): String {
         val text = pageText.trim()
         if (text.isEmpty() || pageNumber < 1) return content
-        val matches = MARKER.findAll(content).toList()
-        if (matches.isEmpty()) {
-            if (pageNumber != 1) return content
-            return "${pageMarker(1, timestamp, zone)}\n\n$text"
+        val list = blocks(content)
+        if (pageNumber > list.size) return content
+        val nowText = formatTime(timestamp, zone)
+        val updated = list.mapIndexed { index, block ->
+            if (index == pageNumber - 1) Block(index + 1, nowText, text) else block
         }
-        if (pageNumber > matches.size) return content
-        val bodies = pages(content).toMutableList()
-        bodies[pageNumber - 1] = text
-        val stamps = matches.mapIndexed { index, match ->
-            if (index == pageNumber - 1) {
-                Instant.ofEpochMilli(timestamp).atZone(zone).format(TIMESTAMP_FORMAT)
-            } else {
-                match.groupValues[2]
-            }
-        }
-        return renderMarked(bodies, stamps)
+        return render(updated, nowText)
     }
 
     /**
-     * 刪除第 [pageNumber] 頁並把剩下的頁碼重新編為 1..N（時間戳保留）。
+     * 刪除第 [pageNumber] 頁並把剩下的頁碼重新編為 1..N（原有時間戳保留）。
      * 越界 → 原內容不變；刪到沒有頁面 → 空字串；舊版單頁內容刪除 → 空字串。
+     * legacy 前綴頁若未被刪除且需要重建，使用 [timestamp] 作為其時間戳。
      */
-    fun deletePage(content: String, pageNumber: Int): String {
+    fun deletePage(
+        content: String,
+        pageNumber: Int,
+        timestamp: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault()
+    ): String {
         if (pageNumber < 1) return content
-        val matches = MARKER.findAll(content).toList()
-        if (matches.isEmpty()) return if (pageNumber == 1) "" else content
-        if (pageNumber > matches.size) return content
-        val bodies = pages(content).filterIndexed { index, _ -> index != pageNumber - 1 }
-        val stamps = matches.map { it.groupValues[2] }.filterIndexed { index, _ -> index != pageNumber - 1 }
-        if (bodies.isEmpty()) return ""
-        return renderMarked(bodies, stamps)
+        val list = blocks(content)
+        if (pageNumber > list.size) return content
+        val remaining = list.filterIndexed { index, _ -> index != pageNumber - 1 }
+        if (remaining.isEmpty()) return ""
+        return render(remaining, formatTime(timestamp, zone))
     }
-
-    private fun renderMarked(bodies: List<String>, timestamps: List<String>): String =
-        bodies.indices.joinToString("\n\n") { index ->
-            "--- 第 ${index + 1} 頁 · ${timestamps[index]} ---\n\n${bodies[index]}"
-        }
 
     /** 取出一頁一頁的內容（不含標記本身），主要用於預覽與測試。 */
-    fun pages(content: String): List<String> {
-        if (content.isBlank()) return emptyList()
-        val matches = MARKER.findAll(content).toList()
-        if (matches.isEmpty()) return listOf(content)
-        return matches.mapIndexed { index, match ->
-            val start = match.range.last + 1
-            val end = if (index + 1 < matches.size) matches[index + 1].range.first else content.length
-            content.substring(start, end).trim()
-        }
-    }
+    fun pages(content: String): List<String> = blocks(content).map { it.body }
 
     /**
      * 把舊版「多筆筆記」合併成一本單頁追加的筆記。

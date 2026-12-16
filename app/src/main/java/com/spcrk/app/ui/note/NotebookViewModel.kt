@@ -100,7 +100,13 @@ class NotebookViewModel(application: Application) : AndroidViewModel(application
                     notes.filter { it.id != keeper.id }.forEach { repository.deleteNote(it) }
                 }
             }
-            notes.size == 1 -> repository.updateNote(notes.first().copy(title = NotePager.NOTEBOOK_TITLE))
+            notes.size == 1 -> {
+                val note = notes.first()
+                val normalized = NotePager.ensureMarked(note.content, note.updatedAt)
+                repository.updateNote(
+                    note.copy(title = NotePager.NOTEBOOK_TITLE, content = normalized)
+                )
+            }
         }
         prefs.edit().putBoolean(KEY_MERGED, true).apply()
     }

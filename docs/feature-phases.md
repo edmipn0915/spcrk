@@ -166,7 +166,14 @@
   （筆記流程、舊筆記轉換、GIF loop/once、損壞最小碼長被拒、同步合併、排程）。
 - **不模擬的部分**：Android 的 Bitmap 實際解碼/編碼、Room/SQLite、權限、Compose 畫面渲染。
   這些仍需要裝置/模擬器，或未來加入 Robolectric（需新增測試依賴）才能覆蓋。
-- 測試總數：**397**（新增 `OperationSimulationTest` 7、`OperationSimulatorCliTest` 1）。
+- 測試總數：**403**（`OperationSimulationTest` 8、`OperationSimulatorCliTest` 1，其餘為既有測試；`NotePagerTest` 20）。
+- 2026-12-16 追加（舊筆記相容性）：
+  - 模擬器新增 `notes legacy <內容>`，可重現舊版「無頁面標記」筆記；`schedule` 無效 cron 只提示一次；
+    `image` 非正尺寸改用預設值。
+  - 修正「舊版單頁筆記按新增一頁後，舊內容從畫面消失、編輯/刪除會永久遺失」：
+    `NotePager` 改用統一 parser（第一個標記前的文字視為 legacy 第 1 頁），新增 `ensureMarked`
+    正規化；`appendPage` 追加前先正規化、`replacePage`/`deletePage` 一致處理混合格式；
+    `NotebookViewModel.mergeLegacyNotesOnce` 對單則舊筆記就地 `ensureMarked`。
 
 ## 後續強化候選（非阻擋，未排程）
 
@@ -182,7 +189,7 @@
 九項需求已全部落地，且**全部可從主頁進入**：影片下載、歷史、保質期、小說、筆記、媒體工具、
 文本轉換、局域網傳輸、安全監控、加密備份（設定 → 資料）。
 
-- 全部 397 個單元測試通過；`:app:assembleDebug` 成功。
+- 全部 403 個單元測試通過；`:app:assembleDebug` 成功。
 - `NOTICE.md` Appendix B 逐階段登記；九項功能**沒有新增任何第三方依賴**。
 - 已知限制統一記在各階段下方與 `NOTICE.md`：
   - 未做真機手動驗收（無裝置）。

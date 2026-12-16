@@ -100,9 +100,14 @@ class Simulator {
                     notebook.content = null
                     println("已清空筆記本")
                 }
+                "legacy" -> {
+                    // 模擬舊版（P3 之前）沒有頁面標記的單頁筆記
+                    notebook.content = arg.ifEmpty { null }
+                    println(if (arg.isEmpty()) "已清空筆記本" else "已設為舊版無標記筆記（模擬舊資料）")
+                }
                 "list" -> Unit
                 else -> {
-                    println("用法：notes add|edit|delete|list|reset")
+                    println("用法：notes add|edit|delete|legacy|list|reset")
                     return@runBlocking
                 }
             }
@@ -175,9 +180,15 @@ class Simulator {
 
     private fun image(rest: String) {
         val parts = rest.split(Regex("\\s+")).filter { it.isNotBlank() }.mapNotNull { it.toIntOrNull() }
-        val width = parts.getOrNull(0) ?: 4000
-        val height = parts.getOrNull(1) ?: 3000
-        val maxDimension = parts.getOrNull(2) ?: 1600
+        val rawWidth = parts.getOrNull(0) ?: 4000
+        val rawHeight = parts.getOrNull(1) ?: 3000
+        val rawMax = parts.getOrNull(2) ?: 1600
+        if (rawWidth <= 0 || rawHeight <= 0 || rawMax <= 0) {
+            println("寬、高、長邊上限需為正整數，已改用預設值 4000×3000、長邊 1600")
+        }
+        val width = if (rawWidth > 0) rawWidth else 4000
+        val height = if (rawHeight > 0) rawHeight else 3000
+        val maxDimension = if (rawMax > 0) rawMax else 1600
         val quality = (parts.getOrNull(3) ?: 80).coerceIn(30, 95)
         val sample = ImageScaling.sampleSizeFor(width, height, maxDimension)
         val decodedW = (width / sample).coerceAtLeast(1)
@@ -218,7 +229,7 @@ class Simulator {
             val next = CronSchedule.nextRun(cron, time)
             if (next == null) {
                 println("  運算式無效")
-                return@repeat
+                return
             }
             println("  ${index + 1}. $next")
             time = next
@@ -232,6 +243,7 @@ class Simulator {
               notes add <內容>
               notes edit <頁碼> <內容>
               notes delete <頁碼>
+              notes legacy <內容>   （模擬舊版無標記筆記）
               notes list | notes reset
               gif <寬度> <fps> <秒數> [loop|once]
               image <寬> <高> <長邊上限> [品質]
