@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -16,6 +17,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,11 +36,25 @@ import java.io.File
 @Composable
 fun HistoryScreen(
     onBackClick: () -> Unit,
+    highlightId: Long? = null,
     viewModel: HistoryViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val s = appStrings()
+    val listState = rememberLazyListState()
+    var scrolledToHighlight by remember(highlightId) { mutableStateOf(false) }
+
+    // 從搜尋結果進入時，把符合的歷史項目捲到可見位置（只做一次）。
+    LaunchedEffect(highlightId, uiState.isLoading, uiState.histories) {
+        val targetId = highlightId ?: return@LaunchedEffect
+        if (scrolledToHighlight || uiState.isLoading) return@LaunchedEffect
+        val index = uiState.histories.indexOfFirst { it.id == targetId }
+        if (index >= 0) {
+            listState.scrollToItem(index)
+            scrolledToHighlight = true
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -89,12 +107,14 @@ fun HistoryScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    state = listState,
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(uiState.histories, key = { it.id }) { history ->
                         HistoryItem(
                             history = history,
+                            isHighlighted = highlightId != null && history.id == highlightId,
                             onItemClick = {
                                 val uri = if (com.spcrk.app.downloader.PlaybackUri.isContentUri(history.filePath)) {
                                     Uri.parse(history.filePath)
@@ -143,14 +163,31 @@ fun HistoryScreen(
 @Composable
 private fun HistoryItem(
     history: DownloadHistory,
+    isHighlighted: Boolean = false,
     onItemClick: () -> Unit,
     onShareClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
     val s = appStrings()
+    val highlightColor = MaterialTheme.colorScheme.primary
     TechCard(
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (isHighlighted) {
+                    // 搜尋命中的項目：卡片外框加上主色描邊（畫在 TechCard 之上）。
+                    Modifier.drawWithContent {
+                        drawContent()
+                        drawRoundRect(
+                            color = highlightColor,
+                            cornerRadius = CornerRadius(20.dp.toPx(), 20.dp.toPx()),
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .clickable(onClick = onItemClick)
     ) {
         Row(

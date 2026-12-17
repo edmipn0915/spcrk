@@ -11,7 +11,9 @@ import com.spcrk.app.media.GifPalette
 import com.spcrk.app.media.GifPlan
 import com.spcrk.app.media.GifReader
 import com.spcrk.app.media.ImageScaling
+import com.spcrk.app.worker.AutoBackupPolicy
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -62,6 +64,7 @@ class Simulator {
             "gif" -> gif(rest)
             "image" -> image(rest)
             "sync" -> sync()
+            "backup" -> backup()
             "schedule" -> schedule(rest)
             else -> println("未知指令：$command（輸入 help）")
         }
@@ -217,6 +220,43 @@ class Simulator {
         println("  更新 ${plan.toUpdate.size} 則：${plan.toUpdate.joinToString("、") { it.title + " → " + it.content }}")
         println("  新增 ${plan.toInsert.size} 則：${plan.toInsert.joinToString("、") { it.title }}")
         println("  保留本機 ${plan.localKept} 則")
+
+        // 筆記本衝突：本機較新、遠端較舊且內容不同 → 保留本機內容，遠端舊內容另存為衝突頁
+        val notebookLocal = Note(
+            id = 1,
+            title = NotePager.NOTEBOOK_TITLE,
+            content = NotePager.appendPage("", "本機新頁", base + 5_000),
+            createdAt = base,
+            updatedAt = base + 5_000
+        )
+        val notebookRemote = Note(
+            id = 0,
+            title = NotePager.NOTEBOOK_TITLE,
+            content = NotePager.appendPage("", "遠端舊頁", base + 1_000),
+            createdAt = base,
+            updatedAt = base + 1_000
+        )
+        val conflictMerge = NoteSync.mergeNotebook(notebookLocal, notebookRemote, base + 9_000, ZoneOffset.UTC)
+        println("筆記本衝突模擬（本機較新、遠端內容不同）：")
+        println("  衝突頁追加=${conflictMerge.conflictAdded}、合併後頁數=${conflictMerge.merged?.let { NotePager.pageCount(it.content) }}")
+        NotePager.pages(conflictMerge.merged?.content.orEmpty()).forEachIndexed { index, page ->
+            println("  第 ${index + 1} 頁：${page.lineSequence().first()}")
+        }
+        val retryMerge = NoteSync.mergeNotebook(conflictMerge.merged, notebookRemote, base + 10_000, ZoneOffset.UTC)
+        println("  上傳失敗後重試再合併：衝突頁追加=${retryMerge.conflictAdded}（應為 false）")
+    }
+
+    private fun backup() {
+        println("自動備份策略模擬（未加密 JSON 寫入 SAF 資料夾，每 24 小時）：")
+        val cases = listOf(
+            Triple("已啟用＋已選資料夾", true, "content://com.example.tree/backup"),
+            Triple("已啟用＋未選資料夾", true, ""),
+            Triple("未啟用＋已選資料夾", false, "content://com.example.tree/backup")
+        )
+        cases.forEach { (label, enabled, path) ->
+            println("  $label：安排背景備份=${AutoBackupPolicy.shouldSchedule(enabled, path)}")
+        }
+        println("  備份檔名（UTC 2023-11-14 22:13:20）：${AutoBackupPolicy.fileName(1_700_000_000_000L, ZoneOffset.UTC)}")
     }
 
     private fun schedule(rest: String) {
@@ -248,6 +288,7 @@ class Simulator {
               gif <寬度> <fps> <秒數> [loop|once]
               image <寬> <高> <長邊上限> [品質]
               sync
+              backup              （自動備份排程策略與檔名模擬）
               schedule <cron 5 欄位> [次數]
               help | exit
             """.trimIndent()

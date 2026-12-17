@@ -67,10 +67,18 @@ import kotlinx.coroutines.launch
 @Composable
 fun ChatScreen(
     onBackClick: () -> Unit = {},
+    conversationId: String? = null,
     viewModel: ChatViewModel = viewModel()
 ) {
     val s = appStrings()
     val uiState by viewModel.uiState.collectAsState()
+
+    // 由搜尋結果等入口帶入指定對話 id；一般由 AI 助手入口進入時為 null，維持預設的新對話。
+    LaunchedEffect(conversationId) {
+        if (!conversationId.isNullOrBlank()) {
+            viewModel.selectConversation(conversationId)
+        }
+    }
     var showModelSelector by remember { mutableStateOf(false) }
     var showSkillSelector by remember { mutableStateOf(false) }
     var showSearchCitations by remember { mutableStateOf<Long?>(null) }

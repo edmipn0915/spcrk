@@ -22,7 +22,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.spcrk.app.ui.navigation.Screen
 import com.spcrk.app.ui.theme.TechCard
 import com.spcrk.app.ui.theme.TechTextField
 import java.text.SimpleDateFormat
@@ -162,7 +161,8 @@ fun SearchScreen(
                                     onClick = {
                                         when (result.type) {
                                             "note" -> onNavigateToNote(result.id)
-                                            "chat" -> onNavigateToChat(result.title)
+                                            // 對話結果的 conversationId 才是實際的對話鍵（title 僅為顯示用）。
+                                            "chat" -> onNavigateToChat(result.conversationId.ifBlank { result.title })
                                             "history" -> onNavigateToHistory(result.id)
                                         }
                                     }

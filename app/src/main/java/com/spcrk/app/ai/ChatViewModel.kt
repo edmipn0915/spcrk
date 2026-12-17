@@ -584,6 +584,15 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    /**
+     * 由外部入口（例如搜尋結果）選取指定對話。
+     * 空白 id 不做事，維持目前的預設對話（新對話或使用者最後停留的對話）。
+     */
+    fun selectConversation(convId: String) {
+        if (convId.isBlank()) return
+        switchConversation(convId)
+    }
+
     fun switchConversation(convId: String) {
         if (convId == _uiState.value.currentConversationId) return
         _uiState.value = _uiState.value.copy(

@@ -9,15 +9,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * 還原/啟動後重新掛上背景工作（啟用中的排程任務、保質期每日提醒、小工具刷新）。
+ * 還原/啟動後重新掛上背景工作（啟用中的排程任務、保質期每日提醒、自動備份、小工具刷新）。
  *
  * 呼叫點：
  *  - `MainActivity` 啟動時（[onAppStart]）
  *  - 備份還原成功後（`DataSettingsScreen.doRestore` → [afterRestore]）
  *
- * 實作冪等（全部用 REPLACE／KEEP 的 unique work），且**只**操作
- * `task_<id>` / `task_now_<id>` 與保質期提醒的 `expiry_reminder_daily`，
- * 絕不取消下載或其他功能的 WorkManager 工作。
+ * 實作冪等（全部用 REPLACE／KEEP／UPDATE 的 unique work），且**只**操作
+ * `task_<id>` / `task_now_<id>`、保質期提醒的 `expiry_reminder_daily` 與自動備份的
+ * `auto_backup_daily`，絕不取消下載或其他功能的 WorkManager 工作。
  */
 object WorkResync {
 
@@ -57,5 +57,8 @@ object WorkResync {
 
         // 3) 桌面小工具立即重畫（還原/清空後資料已變；倒數也依今天重算）
         ExpiryWidgetUpdater.requestUpdate(app)
+
+        // 4) 自動備份：依還原/啟動後的設定重掛（UPDATE）或取消 auto_backup_daily
+        AutoBackupPlanner.sync(app)
     }
 }

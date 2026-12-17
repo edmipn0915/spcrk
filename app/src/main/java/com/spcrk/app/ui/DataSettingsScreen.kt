@@ -1,5 +1,6 @@
 package com.spcrk.app.ui
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +21,7 @@ import com.spcrk.app.data.WebDavClient
 import com.spcrk.app.data.NoteSyncService
 import com.spcrk.app.getAppContainer
 import com.spcrk.app.ui.l10n.appStrings
+import com.spcrk.app.worker.AutoBackupPlanner
 import com.spcrk.app.worker.WorkResync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -71,8 +73,24 @@ fun DataSettingsScreen(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
         if (uri != null) {
-            settingsStore.setBackupPath(uri.toString())
-            scope.launch { snackbarHostState.showSnackbar(s.backupPathSet) }
+            // 背景 Worker 之後要能寫入：必須取得持久化讀寫權限。失敗就不要存這個資料夾，
+            // 否則會出現「開關是開的、但背景永遠無法寫入」的靜默失效（例如還原自其他裝置的設定）。
+            val persisted = runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }.isSuccess
+            if (persisted) {
+                settingsStore.setBackupPath(uri.toString())
+                // 已開啟自動備份時立即（重新）掛上／更新 auto_backup_daily
+                AutoBackupPlanner.sync(context)
+                scope.launch { snackbarHostState.showSnackbar(s.backupPathSet) }
+            } else {
+                scope.launch {
+                    snackbarHostState.showSnackbar("此資料夾無法取得長期寫入權限，請改選其他資料夾（例如本機儲存空間）")
+                }
+            }
         }
     }
 
@@ -183,7 +201,38 @@ fun DataSettingsScreen(
                         }
                         Switch(
                             checked = autoBackup,
-                            onCheckedChange = { settingsStore.setAutoBackup(it) }
+                            onCheckedChange = { enabled ->
+                                settingsStore.setAutoBackup(enabled)
+                                if (enabled && backupPath.isBlank()) {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("請先選擇備份資料夾，自動備份才會開始")
+                                    }
+                                } else if (enabled &&
+                                    !AutoBackupPlanner.hasPersistedWritePermission(context, backupPath)
+                                ) {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("此備份資料夾沒有長期寫入權限，請重新選擇資料夾")
+                                    }
+                                }
+                                // 未選資料夾或沒有持久化權限時 sync 會取消 auto_backup_daily
+                                AutoBackupPlanner.sync(context)
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "自動備份每 24 小時把「未加密」JSON 備份寫入所選資料夾；需要加密請用「加密備份」。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                    if (autoBackup && backupPath.isNotBlank() &&
+                        !AutoBackupPlanner.hasPersistedWritePermission(context, backupPath)
+                    ) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "此資料夾沒有長期寫入權限（可能來自其他裝置還原的設定），自動備份已暫停；請重新選擇資料夾。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -321,7 +370,7 @@ fun DataSettingsScreen(
             item {
                 SettingsSection(title = s.noteSync, icon = Icons.Outlined.Note) {
                     Text(
-                        "只同步筆記本（標題「筆記」）。流程：下載遠端 → 以標題合併（更新時間較新者勝）→ 套用本機 → 上傳合併結果；遠端不存在的筆記本內容不會被覆蓋，其他筆記不參與同步。使用上方 WebDAV 設定，遠端檔名 ${NoteSyncService.REMOTE_FILE}。",
+                        "只同步筆記本（標題「筆記」）。流程：下載遠端 → 合併（更新時間較新者勝；兩邊內容不同時，較舊的內容會完整保留成一本「衝突副本」頁，不會被蓋掉）→ 套用本機 → 上傳合併結果；其他筆記不參與同步。使用上方 WebDAV 設定，遠端檔名 ${NoteSyncService.REMOTE_FILE}。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

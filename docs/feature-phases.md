@@ -211,6 +211,40 @@
   WebDAV 遠端列表、Web server 並發、NoteSync 衝突副本/tombstone、l10n 全面化、About 診斷匯出、
   release signing/versionCode、Robolectric/Compose UI 測試。
 
+## 修復回合 R2（2026-12-17，多子代理）
+
+- 3 個實作子代理（自動備份、筆記同步衝突、Search 導航＋死路由）＋獨立 verifier 子代理。
+- 自動備份：`AutoBackupWorker`（CoroutineWorker）＋`AutoBackupPlanner` 真正把開關接上：
+  `auto_backup_daily` 每 24 小時以 WorkManager 執行，將**未加密** JSON 寫入所選 SAF 資料夾
+  （`spcrk_auto_yyyyMMdd_HHmmss.json`；資料夾選取時取得 persistable 讀寫權限，取不到就不儲存
+  該路徑並提示；排程前也會確認仍有持久化寫入權限，沒有就取消工作並在 UI 顯示紅字警告，
+  避免還原自其他裝置的設定造成靜默不備份；寫入失敗會刪除半成品）；
+  設定開關/選資料夾/還原/啟動時由 `AutoBackupPlanner.sync` 重掛或取消；
+  UI 標明未加密、未選資料夾時提示。純策略 `AutoBackupPolicy` 有 9 個測試。
+- 筆記同步衝突保留：`NoteSync.mergeNotebook` 在兩邊筆記本內容不同時保留 winner，把 loser 的
+  完整內容追加成「衝突副本」頁（標題註明「來自遠端／來自本機」與時間，NotePager 會轉義
+  頁面標記行）；本機勝出時沿用本機 id/createdAt；上傳失敗重試或 loser 頁已存在時不再重複追加
+  （比對時兩邊都 trim；裝置時鐘落後時 `updatedAt = max(時間戳, winner.updatedAt)`，避免重試又被
+  遠端勝出而重複追加）；`NoteSyncService` 的 upload/sync 都改用此合併（拉取→合併→套用→上傳合併結果）。
+  新增 16 個衝突測試（NoteSyncTest 共 28 個）。
+- Search 導航：`Screen.Chat` 改為 `chat?convId={convId}`、`Screen.History` 改為
+  `history?historyId={historyId}`（保留 `chat`/`history` 基本路由與底部列選取，過渡動畫以
+  `baseRouteOf` 比對）；Search 的聊天結果會選取指定對話，下載歷史結果會捲動並高亮該列；
+  `ChatViewModel.selectConversation` 接上既有 `switchConversation`。
+- 死路由清理：移除 Assistants、ModelManage、McpManage、Stats、Documents、Schedule、SkillManage
+  等沒有 navigate 呼叫者的路由與 Screen 物件（設定的 Stats/Schedules/Mcp 等對應頁面保留）；
+  刪除舊 `NoteListScreen.kt`、`NoteEditScreen.kt`、`NoteViewModel.kt`（grep 確認無引用）。
+  新增 6 個純 JVM 導航路由測試。
+- 模擬器擴充：`sync` 指令加入「本機較新、遠端不同內容 → 衝突頁追加=true、重試=false」情境；
+  新增 `backup` 指令模擬 `AutoBackupPolicy.shouldSchedule` 與檔名；預設 CLI 腳本包含兩者。
+- 驗證：**507 個單元測試全數通過**（新增 31）、`gradlew simulate` 通過（GIF 解碼驗證、衝突頁、
+  重試不重複、自動備份策略、檔名）、`:app:assembleDebug` 成功；`downloader/**` 未修改。
+  獨立 verifier 子代理複核 A–D 全部 PASS，其回報的 3 項（衝突副本尾端空白造成重試重複、
+  時鐘偏差更新時間、自動備份持久權限靜默失效）已全數修復並補測試。
+- 尚待真機：自動備份實際 SAF 寫入（不同文件提供者）、Chat/History 路由參數、History 高亮捲動。
+- R2 尚未做：WebDAV 遠端檔案列表、Web server 並發、l10n 全面化、About 診斷匯出、
+  release signing/versionCode、Robolectric/Compose UI 測試、刪除其他已無人引用的畫面檔。
+
 ## 後續強化候選（非阻擋，未排程）
 
 1. 真機／模擬器手動驗收（目前所有驗證都是單元測試 + 編譯 + 打包）。

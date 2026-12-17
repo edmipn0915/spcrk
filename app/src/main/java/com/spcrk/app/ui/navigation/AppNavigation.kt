@@ -34,12 +34,9 @@ import com.spcrk.app.ui.AiChatScreen
 import com.spcrk.app.ui.KnowledgeScreen
 import com.spcrk.app.ui.SettingsScreen
 import com.spcrk.app.ui.HistoryScreen
-import com.spcrk.app.ui.AssistantsScreen
 import com.spcrk.app.ui.NotesScreen
 import com.spcrk.app.ui.SearchScreen
 import com.spcrk.app.ui.SearchSettingsScreen
-import com.spcrk.app.ui.ModelManageScreen
-import com.spcrk.app.ui.McpManageScreen
 import com.spcrk.app.ui.SkillManageScreen
 import com.spcrk.app.ui.StatsScreen
 import com.spcrk.app.ui.OcrScreen
@@ -51,7 +48,6 @@ import com.spcrk.app.ui.security.SecurityMonitorScreen
 import com.spcrk.app.ui.novel.BookDetailScreen
 import com.spcrk.app.ui.novel.BookshelfScreen
 import com.spcrk.app.ui.novel.ChapterEditorScreen
-import com.spcrk.app.ui.DocumentScreen
 import com.spcrk.app.ui.ScheduleScreen
 import com.spcrk.app.ui.VideoDownloadScreen
 import com.spcrk.app.ui.AboutSettingsScreen
@@ -75,17 +71,51 @@ import com.spcrk.app.ui.theme.glass
 sealed class Screen(val route: String) {
     object Home : Screen("home")
     object AiChat : Screen("ai_chat")
-    object Chat : Screen("chat")
+    object Chat : Screen("chat") {
+        const val ARG_CONV_ID = "convId"
+        const val ROUTE_PATTERN = "chat?convId={convId}"
+
+        /**
+         * 建立前往指定對話的路由；id 為空時回傳基礎路由（維持聊天頁預設的新對話）。
+         * 例：UUID → "chat?convId=<uuid>"（一般 id 原樣保留）。
+         */
+        fun routeFor(conversationId: String?): String {
+            if (conversationId.isNullOrBlank()) return route
+            return "$route?$ARG_CONV_ID=${encodeArg(conversationId)}"
+        }
+
+        /** 查詢參數用的最小 percent-encoding（保留 RFC 3986 unreserved 字元）。 */
+        private fun encodeArg(value: String): String {
+            val hex = "0123456789ABCDEF"
+            val out = StringBuilder(value.length)
+            for (byte in value.toByteArray(Charsets.UTF_8)) {
+                val code = byte.toInt() and 0xFF
+                val unreserved = (code in 0x30..0x39) || (code in 0x41..0x5A) ||
+                    (code in 0x61..0x7A) || code == 0x2D || code == 0x2E ||
+                    code == 0x5F || code == 0x7E
+                if (unreserved) {
+                    out.append(code.toChar())
+                } else {
+                    out.append('%')
+                    out.append(hex[code shr 4])
+                    out.append(hex[code and 0x0F])
+                }
+            }
+            return out.toString()
+        }
+    }
     object Knowledge : Screen("knowledge")
     object Settings : Screen("settings")
-    object History : Screen("history")
-    object Assistants : Screen("assistants")
+    object History : Screen("history") {
+        const val ARG_HISTORY_ID = "historyId"
+        const val ROUTE_PATTERN = "history?historyId={historyId}"
+
+        /** 建立前往指定歷史項目的路由；id 為 null 時回傳一般歷史頁路由。 */
+        fun routeFor(historyId: Long?): String =
+            if (historyId == null) route else "$route?$ARG_HISTORY_ID=$historyId"
+    }
     object Notes : Screen("notes")
     object Search : Screen("search")
-    object ModelManage : Screen("model_manage")
-    object McpManage : Screen("mcp_manage")
-    object SkillManage : Screen("skill_manage")
-    object Stats : Screen("stats")
     object Ocr : Screen("ocr")
     object Expiry : Screen("expiry")
     object Novel : Screen("novel")
@@ -95,8 +125,6 @@ sealed class Screen(val route: String) {
     object TextConvert : Screen("text_convert")
     object LanTransfer : Screen("lan_transfer")
     object SecurityMonitor : Screen("security_monitor")
-    object Documents : Screen("documents")
-    object Schedule : Screen("schedule")
     object SettingsMcp : Screen("settings/mcp")
     object SettingsSkills : Screen("settings/skills")
     object SettingsStats : Screen("settings/stats")
@@ -114,6 +142,14 @@ sealed class Screen(val route: String) {
     object VideoDownload : Screen("video_download")
     object Translate : Screen("translate")
     object CodeAssistant : Screen("code_assistant")
+
+    companion object {
+        /**
+         * 取 destination route 的基礎路由：去掉 optional query（例如
+         * "chat?convId={convId}" → "chat"），讓帶參數的頂層頁仍能與 tab route 比對。
+         */
+        fun baseRouteOf(route: String?): String = route?.substringBefore('?').orEmpty()
+    }
 }
 
 data class BottomNavTab(
@@ -152,9 +188,11 @@ fun AppNavigation(
     }
 
     val tabs = bottomNavTabs()
-    val showBottomBar = currentRoute in tabs.map { it.screen.route }
-
+    // destination.route 對帶 query 的頁面是 route pattern（如 "chat?convId={convId}"），
+    // 以基礎路由比對，確保像 Chat 這類頂層頁（若列為 tab）仍被視為 top-level。
     val topLevelRoutes = tabs.map { it.screen.route }.toSet()
+    val currentBaseRoute = Screen.baseRouteOf(currentRoute)
+    val showBottomBar = currentBaseRoute in topLevelRoutes
 
     // 最近一次二级页面点击的屏幕坐标，供 fissionEnter 计算“从点击原点向外炸开”方向
     var lastClickOffset by rememberSaveable(stateSaver = OffsetSaver) { mutableStateOf<Offset?>(null) }
@@ -182,7 +220,7 @@ fun AppNavigation(
                         NavigationBarItem(
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = { Text(tab.label) },
-                            selected = currentRoute == tab.screen.route,
+                            selected = currentBaseRoute == tab.screen.route,
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -210,7 +248,7 @@ fun AppNavigation(
             startDestination = Screen.Home.route,
             modifier = Modifier.padding(innerPadding),
             enterTransition = {
-                val isTab = targetState.destination.route in topLevelRoutes
+                val isTab = Screen.baseRouteOf(targetState.destination.route) in topLevelRoutes
                 if (isTab) {
                     // Tab 切换：淡入淡出，避免对已选页面做“炸开”扰动
                     fadeIn(animationSpec = tween(220))
@@ -225,7 +263,7 @@ fun AppNavigation(
                 }
             },
             exitTransition = {
-                val isTab = targetState.destination.route in topLevelRoutes
+                val isTab = Screen.baseRouteOf(targetState.destination.route) in topLevelRoutes
                 if (isTab) {
                     fadeOut(animationSpec = tween(180))
                 } else {
@@ -234,7 +272,7 @@ fun AppNavigation(
                 }
             },
             popEnterTransition = {
-                val isTab = targetState.destination.route in topLevelRoutes
+                val isTab = Screen.baseRouteOf(targetState.destination.route) in topLevelRoutes
                 if (isTab) {
                     fadeIn(animationSpec = tween(220))
                 } else {
@@ -248,7 +286,7 @@ fun AppNavigation(
                 }
             },
             popExitTransition = {
-                val isTab = targetState.destination.route in topLevelRoutes
+                val isTab = Screen.baseRouteOf(targetState.destination.route) in topLevelRoutes
                 if (isTab) {
                     fadeOut(animationSpec = tween(180))
                 } else {
@@ -370,13 +408,21 @@ fun AppNavigation(
                     onBackClick = { navController.popBackStack() }
                 )
             }
-            composable(Screen.History.route) {
-                HistoryScreen(onBackClick = { navController.popBackStack() })
-            }
-            composable(Screen.Assistants.route) {
-                AssistantsScreen(
+            composable(
+                route = Screen.History.ROUTE_PATTERN,
+                arguments = listOf(
+                    navArgument(Screen.History.ARG_HISTORY_ID) {
+                        type = NavType.LongType
+                        defaultValue = -1L
+                    }
+                )
+            ) { entry ->
+                val historyId = entry.arguments
+                    ?.getLong(Screen.History.ARG_HISTORY_ID)
+                    ?.takeIf { it >= 0L }
+                HistoryScreen(
                     onBackClick = { navController.popBackStack() },
-                    onNavigateToChat = { navController.navigate(Screen.Chat.route) }
+                    highlightId = historyId
                 )
             }
             composable(Screen.Notes.route) {
@@ -393,42 +439,20 @@ fun AppNavigation(
                         navController.navigate(Screen.Notes.route)
                     },
                     onNavigateToChat = { convId ->
-                        navController.navigate(Screen.Chat.route)
+                        navController.navigate(Screen.Chat.routeFor(convId))
                     },
                     onNavigateToHistory = { historyId ->
-                        navController.navigate(Screen.History.route)
+                        navController.navigate(Screen.History.routeFor(historyId))
                     }
-                )
-            }
-            composable(Screen.ModelManage.route) {
-                ModelManageScreen(onBackClick = { navController.popBackStack() })
-            }
-            composable(Screen.McpManage.route) {
-                McpManageScreen(
-                    onBackClick = { navController.popBackStack() },
-                    viewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-                        factory = com.spcrk.app.ui.McpManageViewModelFactory(LocalContext.current.applicationContext as Application)
-                    )
                 )
             }
             composable(Screen.SettingsMcp.route) {
                 McpSettingsScreen(onBackClick = { navController.popBackStack() })
             }
-            composable(Screen.Stats.route) {
-                StatsScreen(onBackClick = { navController.popBackStack() })
-            }
             composable(Screen.Ocr.route) {
                 OcrScreen(
                     onBackClick = { navController.popBackStack() }
                 )
-            }
-            composable(Screen.Documents.route) {
-                DocumentScreen(
-                    onBackClick = { navController.popBackStack() }
-                )
-            }
-            composable(Screen.Schedule.route) {
-                ScheduleScreen(onBackClick = { navController.popBackStack() })
             }
             composable(Screen.SettingsSkills.route) {
                 SkillManageScreen(
@@ -490,8 +514,22 @@ fun AppNavigation(
             composable(Screen.CodeAssistant.route) {
                 CodeAssistantScreen(onBackClick = { navController.popBackStack() })
             }
-            composable(Screen.Chat.route) {
-                ChatScreen(onBackClick = { navController.popBackStack() })
+            composable(
+                route = Screen.Chat.ROUTE_PATTERN,
+                arguments = listOf(
+                    navArgument(Screen.Chat.ARG_CONV_ID) {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    }
+                )
+            ) { entry ->
+                val conversationId = entry.arguments
+                    ?.getString(Screen.Chat.ARG_CONV_ID)
+                    ?.takeIf { it.isNotBlank() }
+                ChatScreen(
+                    onBackClick = { navController.popBackStack() },
+                    conversationId = conversationId
+                )
             }
         }
     }
